@@ -34,15 +34,15 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 .tm{display:flex;align-items:center;gap:8px;font:700 17px "Barlow Condensed";text-transform:uppercase;overflow:hidden}
 .tm span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tm.r{justify-content:flex-end;text-align:right}
-.badge{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 15px "Barlow Condensed";color:#fff}
+.badge{flex:none;width:12px;height:12px;border-radius:50%;display:grid;place-items:center;font:800 15px "Barlow Condensed";color:#fff}
 .score{font:800 38px/1 "Barlow Condensed";letter-spacing:.04em}
 .score i{font-style:normal;color:#8b978f;margin:0 6px}
 </style>
 <header class="top" id="top">
  <div class="sb">
-  <div class="tm"><span class="badge" style="background:var(--D)">D</span><span id="nD">Domicile</span></div>
+  <div class="tm"><span class="badge" style="background:var(--D)"></span><span id="nD">Domicile</span></div>
   <div class="score" id="score">0<i>–</i>0</div>
-  <div class="tm r"><span id="nE">Extérieur</span><span class="badge" style="background:var(--E)">E</span></div>
+  <div class="tm r"><span id="nE">Extérieur</span><span class="badge" style="background:var(--E)"></span></div>
  </div>
 </header>
 
@@ -68,7 +68,8 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
  <div class="sec"><h2>Mes analyses</h2><div class="mlist" id="mlist"></div></div>
  <div class="sec">
   <h2>Sauvegarde</h2>
-  <button class="btn" id="xAll" style="margin-bottom:10px">Exporter tous les matchs (Excel)</button>
+  <button class="btn" id="jAll" style="margin-bottom:10px">Exporter tous les matchs pour Claude (JSON)</button>
+  <button class="btn ghost" id="xAll" style="margin-bottom:10px">Exporter tous les matchs en Excel</button>
   <p class="note" style="margin-top:0">Les données sont enregistrées automatiquement sur ce téléphone, dans ce navigateur.</p>
   <div class="row2" style="margin-top:10px"><button class="btn ghost" id="exp">Copier mes données</button><button class="btn ghost" id="imp">Importer</button></div>
   <div id="impBox" style="display:none;margin-top:10px"><textarea id="impTxt" rows="4" style="width:100%;font-size:16px;border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)" placeholder="Colle ici les données copiées"></textarea><button class="btn" id="impGo" style="margin-top:8px">Importer ces données</button></div>
@@ -129,18 +130,42 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 .tbl .tot{font-weight:700}
 .hd1{color:var(--h1)}.hd2{color:var(--h2)}
 .chalf{font:700 16px "Barlow Condensed";text-transform:uppercase;margin:12px 0 6px;padding:4px 10px;border-radius:8px;color:#fff;display:inline-block}
-.ev{display:grid;grid-template-columns:44px 30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px;background:var(--bg);border-radius:12px;margin-bottom:6px;width:100%;text-align:left}
+.ev{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px;background:var(--bg);border-radius:12px;margin-bottom:6px;width:100%;text-align:left}
 .ev .m{font:800 18px "Barlow Condensed"}
-.ev .t{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 14px "Barlow Condensed"}
+.ev .t{font-weight:700}
 .ev .n{font:700 15px "Barlow Condensed";color:var(--mute)}
 </style>
 <section class="view" id="v-stats">
- <div class="sec"><h2>Chronologie</h2><p class="note" style="margin-top:0">Touche une ligne pour la corriger ou la supprimer.</p><div id="chrono"></div></div>
+ <div class="sec"><h2>Déroulé du match</h2><p class="note" style="margin-top:0">Touche une ligne pour la corriger ou la supprimer.</p><div id="chrono"></div></div>
 </section>
 
+<style>
+.chart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.chart h2{margin:0 0 2px;font-size:20px;text-transform:uppercase}
+.chart .sub{font-size:13px;color:var(--mute);margin:0 0 10px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-bottom:8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bf{display:grid;grid-template-columns:minmax(0,1fr) 30px 92px 30px minmax(0,1fr);align-items:center;gap:4px;margin:6px 0;font-size:13px}
+.bf .lab{text-align:center;font-weight:600;line-height:1.1}
+.bf .v{font:700 15px "Barlow Condensed";text-align:center}
+.bar{display:flex;height:16px;gap:2px}
+.bar.l{justify-content:flex-end}
+.bar span{height:100%;border-radius:4px}
+.sk{display:flex;height:30px;gap:2px;border-radius:6px;overflow:hidden;margin:4px 0 10px}
+.sk span{display:grid;place-items:center;color:#fff;font:700 13px "Barlow Condensed";white-space:nowrap;overflow:hidden}
+.tn{font:700 15px "Barlow Condensed";text-transform:uppercase}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;align-items:center;margin:4px 0 10px}
+.pc .tr{height:14px;background:color-mix(in srgb,var(--mute) 20%,transparent);border-radius:7px;overflow:hidden}
+.pc .tr span{display:block;height:100%;border-radius:7px}
+.pc b{font:800 18px "Barlow Condensed";text-align:right}
+#lineW svg{display:block;width:100%;height:200px;overflow:visible}
+#lineW text{font:600 11px Barlow;fill:var(--mute)}
+</style>
 <section class="view" id="v-bilan">
- <div class="sec"><h2>Récapitulatif</h2><div style="overflow-x:auto" id="recap"></div></div>
- <button class="btn" id="xOne">Exporter ce match (Excel)</button>
+ <div id="charts"></div>
+ <div class="sec"><h2>Tableau complet</h2><div style="overflow-x:auto" id="recap"></div></div>
+ <button class="btn" id="jOne">Exporter pour Claude (JSON)</button>
+ <button class="btn ghost" id="xOne" style="margin-top:10px">Exporter en Excel</button>
  <button class="btn ghost" id="copyB" style="margin-top:10px">Copier le bilan (texte)</button>
 </section>
 </main>
@@ -174,7 +199,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
  <button data-go="matchs"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Matchs</button>
  <button data-go="infos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Infos</button>
  <button data-go="direct"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)"/><path d="M9 15l6-6M10 11l3 3"/></svg>Direct</button>
- <button data-go="stats"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Stats</button>
+ <button data-go="stats"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Déroulé</button>
  <button data-go="bilan"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>Bilan</button>
 </nav>
 <div class="sheet" id="sheet"><div class="sh"><div class="shh"><button id="shBack" aria-label="Étape précédente">‹</button><h3 id="shT"></h3><button id="shX" aria-label="Annuler">✕</button></div><div id="shB"></div></div></div>
@@ -199,6 +224,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const blankStats=()=>({'1':{D:{},E:{}},'2':{D:{},E:{}}});
+const dk=c=>`color-mix(in srgb,${c} 58%,#000)`;
 const sv=(m,h,t,k)=>(m.stats[h][t][k]||0);
 
 let db={matches:[],cur:null,view:'matchs'};
@@ -239,17 +265,17 @@ function renderMatchs(){
 function renderInfos(){const m=M();$$('[data-f]').forEach(i=>{if(document.activeElement!==i)i.value=m[i.dataset.f]||''})}
 function opTxt(m,o){
  if(!o)return'Aucune action pour l\'instant';
- if(o.k==='st')return`${o.d>0?'+1':'−1'} ${LBL[o.s]} · ${o.t} · ${o.h==='1'?'1re':'2e'} MT`;
- return o.evs.map(e=>`${e.min}' ${e.team} ${ACT[e.type][0]}${e.num?' n°'+esc(e.num):''}`).join(' · ');
+ if(o.k==='st')return`${o.d>0?'+1':'−1'} ${LBL[o.s]} · ${esc(tn(m,o.t))} · ${o.h==='1'?'1re':'2e'} MT`;
+ return o.evs.map(e=>`${e.min}' ${esc(tn(m,e.team))} ${ACT[e.type][0]}${e.num?' n°'+esc(e.num):''}`).join(' · ');
 }
 function renderDirect(){
  const m=M();
  $('#last').innerHTML=`<span>${lastOp?'Dernière : ':''}${opTxt(m,lastOp)}</span>${lastOp?'<button class="undo" id="undo">↶ Annuler</button>':''}`;
  $('#statsBox').innerHTML=CATS.map(c=>`<div class="cat"><h2 style="background:${c.c}">${c.t}</h2>
- <div class="colh"><span></span><span style="color:var(--D)">D · ${esc(tn(m,'D'))}</span><span style="color:var(--E)">E · ${esc(tn(m,'E'))}</span></div>
- ${c.items.map(([k,l])=>`<div class="st"><span class="name">${l}</span>${['D','E'].map(t=>{const a=sv(m,'1',t,k),b=sv(m,'2',t,k);return`<div class="ctr" style="--c:var(--${t})"><button class="mi" data-s="${k}" data-t="${t}" data-d="-1" aria-label="${l} ${t} moins">−</button><output><b>${a+b}</b><small>${a} · ${b}</small></output><button data-s="${k}" data-t="${t}" data-d="1" aria-label="${l} ${t} plus">+</button></div>`}).join('')}</div>`).join('')}</div>`).join('');
+ <div class="colh"><span></span><span style="color:${c.c}">${esc(tn(m,'D'))}</span><span style="color:${dk(c.c)}">${esc(tn(m,'E'))}</span></div>
+ ${c.items.map(([k,l])=>`<div class="st"><span class="name">${l}</span>${['D','E'].map(t=>{const a=sv(m,'1',t,k),b=sv(m,'2',t,k);return`<div class="ctr" style="--c:${t==='D'?c.c:dk(c.c)}"><button class="mi" data-s="${k}" data-t="${t}" data-d="-1" aria-label="${l} ${t} moins">−</button><output><b>${a+b}</b><small>${a} · ${b}</small></output><button data-s="${k}" data-t="${t}" data-d="1" aria-label="${l} ${t} plus">+</button></div>`}).join('')}</div>`).join('')}</div>`).join('');
 }
-function evRow(e){return`<button class="ev" data-ev="${esc(e.id)}"><span class="m">${e.min}'</span><span class="t" style="background:var(--${e.team})">${e.team}</span><span>${ACT[e.type][0]}</span><span class="n">${e.num?'N° '+esc(e.num):''}</span></button>`}
+function evRow(e){return`<button class="ev" data-ev="${esc(e.id)}"><span class="m">${e.min}'</span><span><span class="t" style="color:var(--${e.team})">${esc(tn(M(),e.team))}</span> · ${ACT[e.type][0]}</span><span class="n">${e.num?'N° '+esc(e.num):''}</span></button>`}
 function renderStats(){
  const m=M();
  $('#chrono').innerHTML=['1','2'].map(h=>{const ev=m.events.filter(e=>e.half===h).sort((a,b)=>a.min-b.min||a.at-b.at);
@@ -260,7 +286,7 @@ function recapHTML(m){
  const cnt=(h,t,ty)=>m.events.filter(e=>(!h||e.half===h)&&e.team===t&&e.type===ty).length;
  const st=(h,t,k)=>h?sv(m,h,t,k):sv(m,'1',t,k)+sv(m,'2',t,k);
  const row=(l,f)=>`<tr><td>${l}</td>${['1','2',null].map(h=>['D','E'].map(t=>`<td class="${h?'':'tot'}">${f(h,t)}</td>`).join('')).join('')}</tr>`;
- let r=`<table class="tbl"><thead><tr><th></th><th colspan="2" class="hd1">1re MT</th><th colspan="2" class="hd2">2e MT</th><th colspan="2">Total</th></tr><tr><th></th>${'<th style="color:var(--D)">D</th><th style="color:var(--E)">E</th>'.repeat(3)}</tr></thead><tbody>`;
+ let r=`<table class="tbl"><thead><tr><th></th><th colspan="2" class="hd1">1re MT</th><th colspan="2" class="hd2">2e MT</th><th colspan="2">Total</th></tr><tr><th></th>${(`<th style="color:var(--D)">${esc(tn(m,'D'))}</th><th style="color:var(--E)">${esc(tn(m,'E'))}</th>`).repeat(3)}</tr></thead><tbody>`;
  r+=`<tr class="tot"><td>Score</td><td>${s1.D}</td><td>${s1.E}</td><td>${s2.D}</td><td>${s2.E}</td><td>${s.D}</td><td>${s.E}</td></tr><tr class="grp"><td colspan="7">Points et cartons</td></tr>`;
  for(const k of EVK)r+=row(ACT[k][0],(h,t)=>cnt(h,t,k));
  for(const c of CATS){r+=`<tr class="grp"><td colspan="7">${c.t}</td></tr>`;for(const[k,l]of c.items)r+=row(l,(h,t)=>st(h,t,k))}
@@ -268,7 +294,7 @@ function recapHTML(m){
 }
 function render(){
  renderTop();const v=db.view;
- if(v==='matchs')renderMatchs();else if(v==='infos')renderInfos();else if(v==='direct')renderDirect();else if(v==='stats')renderStats();else if(v==='bilan')$('#recap').innerHTML=recapHTML(M());
+ if(v==='matchs')renderMatchs();else if(v==='infos')renderInfos();else if(v==='direct')renderDirect();else if(v==='stats')renderStats();else if(v==='bilan'){$('#recap').innerHTML=recapHTML(M());$('#charts').innerHTML=chartsHTML(M());drawLine(M())}
 }
 
 /* ---------- déroulés ---------- */
@@ -311,15 +337,15 @@ $('#shB').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fMin
 
 function addEv(m,d,type,team){const e={id:uid(),half:d.half,min:d.min,team,type,num:d.nums[team]||'',at:Date.now()};m.events.push(e);return e}
 const FLOWS={
- essai:()=>flow('Essai',[{k:'team'},{k:'half'},{k:'min'},{k:'num'},{k:'res',q:'Et la transformation ?',skip:'Pas de transformation'}],d=>{const m=M(),t=d.teams[0],evs=[addEv(m,d,'essai',t)];if(d.res!=='skip')evs.push(addEv(m,{...d,nums:{}},d.res==='ok'?'transfo_ok':'transfo_ko',t));lastOp={k:'ev',evs};return'Essai '+t+(d.res==='ok'?' + transfo ✓':d.res==='ko'?' + transfo ✗':'')}),
- pen:()=>flow('Pénalité',[{k:'team'},{k:'half'},{k:'min'},{k:'res',q:'Pénalité réussie ou ratée ?'}],d=>{const m=M(),t=d.teams[0];lastOp={k:'ev',evs:[addEv(m,d,d.res==='ok'?'pen_ok':'pen_ko',t)]};return'Pénalité '+t+(d.res==='ok'?' ✓':' ✗')}),
+ essai:()=>flow('Essai',[{k:'team'},{k:'half'},{k:'min'},{k:'num'},{k:'res',q:'Et la transformation ?',skip:'Pas de transformation'}],d=>{const m=M(),t=d.teams[0],evs=[addEv(m,d,'essai',t)];if(d.res!=='skip')evs.push(addEv(m,{...d,nums:{}},d.res==='ok'?'transfo_ok':'transfo_ko',t));lastOp={k:'ev',evs};return'Essai '+tn(m,t)+(d.res==='ok'?' + transfo ✓':d.res==='ko'?' + transfo ✗':'')}),
+ pen:()=>flow('Pénalité',[{k:'team'},{k:'half'},{k:'min'},{k:'res',q:'Pénalité réussie ou ratée ?'}],d=>{const m=M(),t=d.teams[0];lastOp={k:'ev',evs:[addEv(m,d,d.res==='ok'?'pen_ok':'pen_ko',t)]};return'Pénalité '+tn(m,t)+(d.res==='ok'?' ✓':' ✗')}),
 };
-for(const c of['J','B','R'])FLOWS['carton_'+c]=()=>flow(ACT['carton_'+c][0],[{k:'teams'},{k:'half'},{k:'min'},{k:'num'}],d=>{const m=M();lastOp={k:'ev',evs:d.teams.map(t=>addEv(m,d,'carton_'+c,t))};return ACT['carton_'+c][0]+' · '+d.teams.join(' + ')});
+for(const c of['J','B','R'])FLOWS['carton_'+c]=()=>flow(ACT['carton_'+c][0],[{k:'teams'},{k:'half'},{k:'min'},{k:'num'}],d=>{const m=M();lastOp={k:'ev',evs:d.teams.map(t=>addEv(m,d,'carton_'+c,t))};return ACT['carton_'+c][0]+' · '+d.teams.map(t=>tn(m,t)).join(' + ')});
 
 function statFlow(k,t,dir){
  const m=M();
  if(dir<0&&!sv(m,'1',t,k)&&!sv(m,'2',t,k))return flash('Déjà à 0');
- flow(`${dir>0?'+1':'−1'} ${LBL[k]}`,[{k:'half'}],d=>{const o=m.stats[d.half][t];if(dir<0&&!(o[k]>0))return'Rien à retirer en '+(d.half==='1'?'1re':'2e')+' MT';o[k]=(o[k]||0)+dir;lastOp={k:'st',s:k,t,h:d.half,d:dir};return`${dir>0?'+1':'−1'} ${LBL[k]} · ${t}`});
+ flow(`${dir>0?'+1':'−1'} ${LBL[k]}`,[{k:'half'}],d=>{const o=m.stats[d.half][t];if(dir<0&&!(o[k]>0))return'Rien à retirer en '+(d.half==='1'?'1re':'2e')+' MT';o[k]=(o[k]||0)+dir;lastOp={k:'st',s:k,t,h:d.half,d:dir};return`${dir>0?'+1':'−1'} ${LBL[k]} · ${tn(m,t)}`});
  F.d.teams=[t];drawStep();
 }
 
@@ -354,13 +380,15 @@ document.addEventListener('click',e=>{
  if(b.id==='exp')return copyTxt(JSON.stringify(db.matches),'Données copiées');
  if(b.id==='imp'){const x=$('#impBox');x.style.display=x.style.display==='none'?'block':'none';return}
  if(b.id==='impGo'){try{const a=JSON.parse($('#impTxt').value);if(!Array.isArray(a))throw 0;for(const mm of a)if(mm&&mm.id&&!db.matches.some(z=>z.id===mm.id)){mm.lastMin=mm.lastMin||{};db.matches.push(mm)}save();$('#impTxt').value='';$('#impBox').style.display='none';render();flash('Importé')}catch(_){flash('Données invalides')}return}
+ if(b.id==='jAll')return dlJSON(db.matches,'rugby_tous_les_matchs.json');
  if(b.id==='xAll')return exportX(db.matches,'rugby_tous_les_matchs.xlsx');
  if(!m)return;
  if(b.dataset.flow)return FLOWS[b.dataset.flow]();
  if(b.dataset.s)return statFlow(b.dataset.s,b.dataset.t,+b.dataset.d);
  if(b.dataset.ev)return editEv(b.dataset.ev);
  if(b.id==='undo'&&lastOp){if(lastOp.k==='st'){const o=m.stats[lastOp.h][lastOp.t];o[lastOp.s]=Math.max(0,(o[lastOp.s]||0)-lastOp.d)}else{const ids=lastOp.evs.map(z=>z.id);m.events=m.events.filter(z=>!ids.includes(z.id))}lastOp=null;save();render();return flash('Annulée')}
- if(b.id==='xOne')return exportX([m],('rugby_'+m.date+'_'+tn(m,'D')+'_'+tn(m,'E')).replace(/[^\p{L}\d_-]+/gu,'_')+'.xlsx');
+ if(b.id==='xOne')return exportX([m],fname(m)+'.xlsx');
+ if(b.id==='jOne')return dlJSON([m],fname(m)+'.json');
  if(b.id==='copyB')return copyTxt(bilanTxt(m),'Bilan copié');
  if(b.id==='delM'){
   F={edit:1};openSheet();$('#shBack').style.visibility='hidden';$('#shT').innerHTML='Supprimer ce match ?<small>'+esc(tn(m,'D'))+' – '+esc(tn(m,'E'))+'</small>';
@@ -371,22 +399,80 @@ document.addEventListener('click',e=>{
 function copyTxt(t,ok){try{navigator.clipboard.writeText(t).then(()=>flash(ok),()=>flash('Copie impossible'))}catch(_){flash('Copie impossible')}}
 function bilanTxt(m){
  const s=score(m),L=[`${tn(m,'D')} ${s.D} – ${s.E} ${tn(m,'E')}`,`${m.date} · ${m.comp} · ${m.journee}`,''];
- for(const h of['1','2']){L.push(HL[h].toUpperCase());for(const e of m.events.filter(z=>z.half===h).sort((a,b)=>a.min-b.min))L.push(`${e.min}' ${e.team} ${ACT[e.type][0]}${e.num?' N°'+e.num:''}`);
-  for(const c of CATS)for(const[k,l]of c.items)L.push(`${c.t} – ${l} : D ${sv(m,h,'D',k)} / E ${sv(m,h,'E',k)}`);L.push('')}
+ for(const h of['1','2']){L.push(HL[h].toUpperCase());for(const e of m.events.filter(z=>z.half===h).sort((a,b)=>a.min-b.min))L.push(`${e.min}' ${tn(m,e.team)} ${ACT[e.type][0]}${e.num?' N°'+e.num:''}`);
+  for(const c of CATS)for(const[k,l]of c.items)L.push(`${c.t} – ${l} : ${tn(m,'D')} ${sv(m,h,'D',k)} / ${tn(m,'E')} ${sv(m,h,'E',k)}`);L.push('')}
  return L.join('\n');
 }
+const fname=m=>('rugby_'+m.date+'_'+tn(m,'D')+'_'+tn(m,'E')).replace(/[^\p{L}\d_-]+/gu,'_');
+const cnt=(m,t,ty,h)=>m.events.filter(e=>e.team===t&&e.type===ty&&(!h||e.half===h)).length;
+const pct=(a,b)=>b?Math.round(100*a/b):null;
+function chartsHTML(m){
+ const T=['D','E'],nm=t=>esc(tn(m,t)),col=t=>`var(--${t})`;
+ const leg=`<div class="leg"><span><i style="background:var(--D)"></i>${nm('D')}</span><span><i style="background:var(--E)"></i>${nm('E')}</span><span><i style="background:var(--mute);opacity:.45"></i>teinte claire = 2e MT</span></div>`;
+ const bf=(rows)=>{const mx=Math.max(1,...rows.flatMap(r=>T.map(t=>r.a[t]+r.b[t])));
+  return rows.map(r=>{const seg=t=>`<span style="width:${100*r.a[t]/mx}%;background:${col(t)}"></span><span style="width:${100*r.b[t]/mx}%;background:${col(t)};opacity:.45"></span>`;
+  return`<div class="bf" title="${r.l} : ${nm('D')} ${r.a.D+r.b.D} (1re ${r.a.D} · 2e ${r.b.D}) / ${nm('E')} ${r.a.E+r.b.E} (1re ${r.a.E} · 2e ${r.b.E})"><div class="bar l"><span style="width:${100*r.b.D/mx}%;background:${col('D')};opacity:.45"></span><span style="width:${100*r.a.D/mx}%;background:${col('D')}"></span></div><span class="v">${r.a.D+r.b.D}</span><span class="lab">${r.l}</span><span class="v">${r.a.E+r.b.E}</span><div class="bar">${seg('E')}</div></div>`}).join('')};
+ const stRow=(k,l)=>({l,a:{D:sv(m,'1','D',k),E:sv(m,'1','E',k)},b:{D:sv(m,'2','D',k),E:sv(m,'2','E',k)}});
+ const evRowC=(ty,l)=>({l,a:{D:cnt(m,'D',ty,'1'),E:cnt(m,'E',ty,'1')},b:{D:cnt(m,'D',ty,'2'),E:cnt(m,'E',ty,'2')}});
+ const card=(t,sub,body,lg=1)=>`<div class="chart"><h2>${t}</h2>${sub?`<p class="sub">${sub}</p>`:''}${lg?leg:''}${body}</div>`;
+ let h=card('Évolution du score','Points cumulés minute par minute (les drops, sans minute, sont ajoutés en fin de match).',`<div id="lineW"><svg></svg></div>`,0);
+ // répartition des points
+ const parts=t=>[['Essais',5*cnt(m,t,'essai'),1],['Transfos',2*cnt(m,t,'transfo_ok'),.75],['Pénalités',3*cnt(m,t,'pen_ok'),.55],['Drops',3*(sv(m,'1',t,'drop')+sv(m,'2',t,'drop')),.35]];
+ const mxP=Math.max(1,...T.map(t=>score(m)[t]));
+ h+=card('D\'où viennent les points','Part de chaque type d\'action dans le score.',`<div class="leg">${parts('D').map(p=>`<span><i style="background:var(--ink);opacity:${p[2]}"></i>${p[0]}</span>`).join('')}</div>`+T.map(t=>`<div class="tn" style="color:${col(t)}">${nm(t)} · ${score(m)[t]} pts</div><div class="sk" style="width:${Math.max(8,100*score(m)[t]/mxP)}%">${parts(t).filter(p=>p[1]).map(p=>`<span style="flex:${p[1]};background:color-mix(in srgb,${col(t)} ${p[2]*100}%,#fff)" title="${p[0]} : ${p[1]} pts">${p[1]}</span>`).join('')||'<span style="flex:1;background:var(--line);color:var(--mute)">0</span>'}</div>`).join(''),0);
+ // réussite
+ const rate=(t,ok,ko)=>pct(ok,ok+ko);
+ const pcRow=(l,v,t)=>`<div class="tn" style="color:${col(t)};font-size:14px">${nm(t)} · ${l}</div><div class="pc"><div class="tr"><span style="width:${v??0}%;background:${col(t)}"></span></div><b>${v==null?'–':v+'%'}</b></div>`;
+ const rz=[['Réussite au pied',t=>rate(t,cnt(m,t,'transfo_ok')+cnt(m,t,'pen_ok'),cnt(m,t,'transfo_ko')+cnt(m,t,'pen_ko'))],
+  ['Touches',t=>rate(t,sv(m,'1',t,'t_g')+sv(m,'2',t,'t_g'),sv(m,'1',t,'t_p')+sv(m,'2',t,'t_p'))],
+  ['Mêlées',t=>rate(t,sv(m,'1',t,'m_g')+sv(m,'2',t,'m_g'),sv(m,'1',t,'m_p')+sv(m,'2',t,'m_p'))]];
+ h+=card('Taux de réussite','Pied : transfos et pénalités réussies ÷ tentées. Touches et mêlées : gagnées ÷ (gagnées + perdues).',rz.map(([l,f])=>T.map(t=>pcRow(l,f(t),t)).join('')).join(''),0);
+ h+=card('Points et cartons','',bf([evRowC('essai','Essais'),evRowC('pen_ok','Pénalités réussies'),evRowC('carton_J','Cartons jaunes'),evRowC('carton_B','Cartons blancs'),evRowC('carton_R','Cartons rouges')]));
+ for(const c of CATS)h+=card(c.t,'',bf(c.items.map(([k,l])=>stRow(k,l))));
+ return h;
+}
+function drawLine(m){
+ const svg=$('#lineW svg');if(!svg)return;
+ const W=svg.clientWidth||320,H=200,P={l:26,r:70,t:10,b:22};
+ const ev=[];for(const e of m.events){const p=ACT[e.type][1];if(p)ev.push({t:(e.half==='2'?Math.max(40,e.min):Math.min(40,e.min))+(e.half==='2'?.001:0),team:e.team,p,l:ACT[e.type][0]})}
+ ev.sort((a,b)=>a.t-b.t);
+ const tmax=Math.max(80,...ev.map(e=>e.t)),s=score(m),ymax=Math.max(10,s.D,s.E);
+ const X=t=>P.l+(W-P.l-P.r)*t/tmax,Y=v=>H-P.b-(H-P.t-P.b)*v/ymax;
+ let g='';for(let v=0;v<=ymax;v+=ymax>40?20:10)g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ for(const t of[0,20,40,60,80].filter(t=>t<=tmax))g+=`<text x="${X(t)}" y="${H-6}" text-anchor="middle">${t}'</text>`;
+ g+=`<line x1="${X(40)}" x2="${X(40)}" y1="${P.t}" y2="${H-P.b}" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
+ const ends=[];
+ for(const T of['D','E']){let v=0,d=`M${X(0)},${Y(0)}`,dots='';
+  for(const e of ev.filter(e=>e.team===T)){d+=`H${X(e.t)}`;v+=e.p;d+=`V${Y(v)}`;dots+=`<circle cx="${X(e.t)}" cy="${Y(v)}" r="5" fill="var(--${T})" stroke="var(--card)" stroke-width="2"><title>${Math.floor(e.t)}' ${esc(tn(m,T))} : ${e.l} (+${e.p}) → ${v}</title></circle>`}
+  const dp=3*(sv(m,'1',T,'drop')+sv(m,'2',T,'drop'));if(dp){d+=`H${X(tmax)}`;v+=dp;d+=`V${Y(v)}`;dots+=`<circle cx="${X(tmax)}" cy="${Y(v)}" r="5" fill="var(--${T})" stroke="var(--card)" stroke-width="2"><title>Drops (minute non notée) : +${dp} → ${v}</title></circle>`}
+  d+=`H${X(tmax)}`;g+=`<path d="${d}" fill="none" stroke="var(--${T})" stroke-width="2.5"/>`+dots;ends.push({T,y:Y(v),v})}
+ if(Math.abs(ends[0].y-ends[1].y)<14){const up=ends[0].y<=ends[1].y?0:1;ends[up].y-=7;ends[1-up].y+=7}
+ for(const e of ends)g+=`<text x="${X(tmax)+6}" y="${e.y+4}" style="fill:var(--ink);font-weight:700">${esc(tn(m,e.T)).slice(0,10)} ${e.v}</text>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+addEventListener('resize',()=>{if(db.view==='bilan'&&M())drawLine(M())});
+/* ---------- exports ---------- */
+function dataFor(ms){
+ const cote=t=>t==='D'?'domicile':'exterieur';
+ return{format:'page-direct-rugby',version:2,exporte_le:new Date().toISOString(),
+  lecture:{points:{essai:5,transformation_reussie:2,penalite_reussie:3,drop:3},cote:'domicile = équipe D, exterieur = équipe E',mi_temps:'1 = première mi-temps, 2 = seconde mi-temps',minute:'minute du match notée à la saisie'},
+  matchs:ms.map(m=>{const sc=h=>{const s=score(m,h);return{domicile:s.D,exterieur:s.E}};
+   const tot=t=>{const o={points:score(m)[t]};for(const k of EVK)o[ACT[k][0]]=cnt(m,t,k);for(const c of CATS)for(const[k,l]of c.items)o[c.t+' - '+l]=sv(m,'1',t,k)+sv(m,'2',t,k);return o};
+   return{id:m.id,date:m.date,competition:m.comp,journee:m.journee,equipes:{domicile:tn(m,'D'),exterieur:tn(m,'E')},
+    score:{final:sc(),mi_temps_1:sc('1'),mi_temps_2:sc('2')},
+    totaux:{domicile:tot('D'),exterieur:tot('E')},
+    actions:[...m.events].filter(e=>EVK.includes(e.type)).sort((a,b)=>a.half-b.half||a.min-b.min).map(e=>({mi_temps:+e.half,minute:e.min,equipe:tn(m,e.team),cote:cote(e.team),action:e.type,libelle:ACT[e.type][0],points:ACT[e.type][1],numero_joueur:e.num?+e.num:null})),
+    statistiques:['1','2'].flatMap(h=>['D','E'].flatMap(t=>CATS.flatMap(c=>c.items.map(([k,l])=>({mi_temps:+h,equipe:tn(m,t),cote:cote(t),categorie:c.t,statistique:l,valeur:sv(m,h,t,k)})))))}})}
+}
+function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function dlJSON(ms,name){if(!ms.length)return flash('Aucun match');try{dl(new Blob([JSON.stringify(dataFor(ms),null,1)],{type:'application/json'}),name);flash('Fichier créé')}catch(_){flash('Export impossible')}}
 function loadX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
-function rowsFor(ms){
- const R=[],C=[];
- for(const m of ms){const s=score(m),s1=score(m,'1'),s2=score(m,'2');
-  for(const t of['D','E']){const o=t==='D'?'E':'D';
-   const r={'Date':m.date,'Compétition':m.comp,'Journée':m.journee,'Côté':t==='D'?'Domicile':'Extérieur','Équipe':tn(m,t),'Adversaire':tn(m,o),'Points':s[t],'Points encaissés':s[o],'Points 1re MT':s1[t],'Points 2e MT':s2[t]};
-   for(const k of EVK){const n=h=>m.events.filter(e=>e.team===t&&e.type===k&&(!h||e.half===h)).length;const L=ACT[k][0];r[L+' 1re MT']=n('1');r[L+' 2e MT']=n('2');r[L+' total']=n()}
-   for(const c of CATS)for(const[k,l]of c.items){const a=sv(m,'1',t,k),b=sv(m,'2',t,k),L=c.t+' - '+l;r[L+' 1re MT']=a;r[L+' 2e MT']=b;r[L+' total']=a+b}
-   R.push(r)}
-  for(const e of [...m.events].sort((a,b)=>a.half-b.half||a.min-b.min))C.push({'Date':m.date,'Match':tn(m,'D')+' - '+tn(m,'E'),'Mi-temps':e.half==='1'?'1re':'2e','Minute':e.min,'Équipe':tn(m,e.team),'Côté':e.team,'Action':ACT[e.type][0],'N°':e.num?+e.num:''})}
- return[R,C]}
-async function exportX(ms,name){if(!ms.length)return flash('Aucun match');try{flash('Préparation…');await loadX();const[R,C]=rowsFor(ms);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(R),'Matchs');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(C.length?C:[{Info:'Aucune action'}]),'Chronologie');XLSX.writeFile(wb,name);flash('Fichier Excel créé')}catch(_){flash('Export impossible')}}
+async function exportX(ms,name){if(!ms.length)return flash('Aucun match');try{flash('Préparation…');await loadX();const D=dataFor(ms).matchs;
+ const S={'Matchs':D.map(m=>({id:m.id,date:m.date,competition:m.competition,journee:m.journee,domicile:m.equipes.domicile,exterieur:m.equipes.exterieur,score_domicile:m.score.final.domicile,score_exterieur:m.score.final.exterieur,mt1_domicile:m.score.mi_temps_1.domicile,mt1_exterieur:m.score.mi_temps_1.exterieur,mt2_domicile:m.score.mi_temps_2.domicile,mt2_exterieur:m.score.mi_temps_2.exterieur})),
+  'Actions':D.flatMap(m=>m.actions.map(a=>({match_id:m.id,date:m.date,...a}))),
+  'Statistiques':D.flatMap(m=>m.statistiques.map(a=>({match_id:m.id,date:m.date,...a}))),
+  'Totaux':D.flatMap(m=>['domicile','exterieur'].map(c=>({match_id:m.id,date:m.date,cote:c,equipe:m.equipes[c],...m.totaux[c]})))};
+ const wb=XLSX.utils.book_new();for(const k in S)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S[k].length?S[k]:[{info:'aucune donnée'}]),k);XLSX.writeFile(wb,name);flash('Fichier Excel créé')}catch(_){flash('Export impossible')}}
 $$('[data-f]').forEach(i=>i.addEventListener('input',()=>{const m=M();if(m){m[i.dataset.f]=i.value;save();renderTop()}}));
 go(db.view||'matchs');
 }
