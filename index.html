@@ -29,7 +29,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 </head>
 <body>
 <style>
-.top{position:sticky;top:0;z-index:5;background:var(--dark);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 10px}
+.top{position:relative;background:var(--dark);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 10px}
 .sb{max-width:640px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
 .tm{display:flex;align-items:center;gap:8px;font:700 17px "Barlow Condensed";text-transform:uppercase;overflow:hidden}
 .tm span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -76,6 +76,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
  </div>
  <div class="sec">
   <h2>Sauvegarde</h2>
+  <button class="btn" id="xAll" style="margin-bottom:10px">Exporter tous les matchs (Excel)</button>
   <p class="note" style="margin-top:0">Les données sont enregistrées automatiquement sur ce téléphone, dans ce navigateur. Copie-les de temps en temps pour les garder ailleurs.</p>
   <div class="row2" style="margin-top:10px"><button class="btn ghost" id="exp">Copier mes données</button><button class="btn ghost" id="imp">Importer</button></div>
   <div id="impBox" style="display:none;margin-top:10px"><textarea id="impTxt" rows="4" style="width:100%;font-size:16px;border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)" placeholder="Colle ici les données copiées"></textarea><button class="btn" id="impGo" style="margin-top:8px">Importer ces données</button></div>
@@ -168,7 +169,8 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 <section class="view" id="v-bilan">
  <div class="sec"><h2>Récapitulatif</h2><div class="scroll" id="recap"></div></div>
  <div class="sec"><h2>Chronologie</h2><p class="note" style="margin-top:0">Touche une ligne pour la corriger ou la supprimer.</p><div id="chrono"></div></div>
- <button class="btn ghost" id="copyB">Copier le bilan (texte)</button>
+ <button class="btn" id="xOne">Exporter ce match (Excel)</button>
+ <button class="btn ghost" id="copyB" style="margin-top:10px">Copier le bilan (texte)</button>
 </section>
 </main>
 
@@ -366,6 +368,22 @@ function bilanTxt(m){
   for(const c of CATS)for(const[k,l]of c.items)L.push(`${c.t} – ${l} : D ${m.stats[h].D[k]} / E ${m.stats[h].E[k]}`);L.push('')}
  return L.join('\n');
 }
+function loadX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+function rowsFor(ms){
+ const R=[],C=[];
+ for(const m of ms){const s=score(m),s1=score(m,'1'),s2=score(m,'2');
+  for(const t of['D','E']){const o=t==='D'?'E':'D';
+   const r={'Date':m.date,'Compétition':m.comp,'Journée':m.journee,'Côté':t==='D'?'Domicile':'Extérieur','Équipe':tn(m,t),'Adversaire':tn(m,o),'Points':s[t],'Points encaissés':s[o],'Points 1re MT':s1[t],'Points 2e MT':s2[t]};
+   for(const k of Object.keys(ACT)){const n=h=>m.events.filter(e=>e.team===t&&e.type===k&&(!h||e.half===h)).length;const L=ACT[k][0];r[L+' 1re MT']=n('1');r[L+' 2e MT']=n('2');r[L+' total']=n()}
+   for(const c of CATS)for(const[k,l]of c.items){const a=m.stats['1'][t][k],b=m.stats['2'][t][k],L=c.t+' - '+l;r[L+' 1re MT']=a;r[L+' 2e MT']=b;r[L+' total']=a+b}
+   R.push(r)}
+  for(const e of [...m.events].sort((a,b)=>a.half-b.half||a.min-b.min))C.push({'Date':m.date,'Match':tn(m,'D')+' - '+tn(m,'E'),'Mi-temps':e.half==='1'?'1re':'2e','Minute':e.min,'Équipe':tn(m,e.team),'Côté':e.team,'Action':ACT[e.type][0],'N°':e.num?+e.num:''})}
+ return[R,C]}
+async function exportX(ms,name){if(!ms.length)return flash('Aucun match');try{flash('Préparation…');await loadX();const[R,C]=rowsFor(ms);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(R),'Matchs');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(C.length?C:[{Info:'Aucune action'}]),'Chronologie');XLSX.writeFile(wb,name);flash('Fichier Excel créé')}catch(_){flash('Export impossible')}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='xAll')exportX(db.matches,'rugby_tous_les_matchs.xlsx');
+ if(b.id==='xOne'&&M()){const m=M();exportX([m],('rugby_'+m.date+'_'+tn(m,'D')+'_'+tn(m,'E')).replace(/[^\p{L}\d_-]+/gu,'_')+'.xlsx')}
+});
 $('#min').addEventListener('input',e=>{const m=M();if(m){m.minute=Math.max(0,parseInt(e.target.value)||0);save()}});
 $$('[data-f]').forEach(i=>i.addEventListener('input',()=>{const m=M();if(m){m[i.dataset.f]=i.value;save();renderTop()}}));
 go(db.view||'matchs');
