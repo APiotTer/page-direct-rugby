@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14211b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Page direct rugby</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Page direct">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="claude:search" content="Application mobile de saisie en direct de statistiques de match de rugby. On choisit l'équipe domicile ou extérieur, on tape de gros boutons pour les essais, transformations, pénalités, drops, grattages et cartons, et on compte fautes, en-avants, touches, mêlées, ballons perdus et coups de pied par mi-temps. Interface sombre et sportive, avec chronologie, score automatique et bilan. Feuille de match numérique, carnet de stats rugby.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ea,#101813);--card:light-dark(#fff,#1a241e);--ink:light-dark(#14211b,#eef2ec);--mute:light-dark(#5d6a62,#9aa79f);--line:light-dark(#e2ded2,#2a3630);--D:#1f62b5;--E:#dc5f0e;--h1:#2e7d4f;--h2:#6c4fa6;--red:#e3262b;--dark:#14211b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3,.cd{font-family:"Barlow Condensed",sans-serif;letter-spacing:.02em}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;width:100%}
+.wrap{max-width:640px;margin:0 auto;padding:12px 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--dark);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 10px}
+.sb{max-width:640px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.tm{display:flex;align-items:center;gap:8px;font:700 17px "Barlow Condensed";text-transform:uppercase;overflow:hidden}
+.tm span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm.r{justify-content:flex-end;text-align:right}
+.badge{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 15px "Barlow Condensed";color:#fff}
+.score{font:800 38px/1 "Barlow Condensed";letter-spacing:.04em}
+.score i{font-style:normal;color:#8b978f;margin:0 6px}
+.halves{max-width:640px;margin:10px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0b130e;border-radius:12px;padding:4px}
+.halves button{padding:9px;border-radius:9px;font:700 16px "Barlow Condensed";color:#b9c4bd;background:none}
+.halves button.on[data-h="1"]{background:var(--h1);color:#fff}.halves button.on[data-h="2"]{background:var(--h2);color:#fff}
+</style>
+<header class="top" id="top">
+ <div class="sb">
+  <div class="tm"><span class="badge" style="background:var(--D)">D</span><span id="nD">Domicile</span></div>
+  <div class="score" id="score">0<i>–</i>0</div>
+  <div class="tm r"><span id="nE">Extérieur</span><span class="badge" style="background:var(--E)">E</span></div>
+ </div>
+ <div class="halves" id="halves"><button data-h="1">1re mi-temps</button><button data-h="2">2e mi-temps</button></div>
+</header>
+
+<style>
+.view{display:none}.view.on{display:block}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.sec h2{margin:0 0 10px;font-size:20px;text-transform:uppercase}
+.lbl{font-size:13px;color:var(--mute);margin:10px 0 4px;display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;background:var(--red);color:#fff;font:700 18px "Barlow Condensed";text-transform:uppercase}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.mlist button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px;border-radius:12px;background:var(--bg);margin-top:8px}
+.mlist b{font:700 18px "Barlow Condensed"}.mlist small{color:var(--mute);display:block}
+.mlist .s{font:800 22px "Barlow Condensed";flex:none}
+.mlist .cur{outline:2px solid var(--red)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+</style>
+<main class="wrap">
+<section class="view" id="v-matchs">
+ <div class="sec">
+  <h2>Nouvelle analyse</h2>
+  <button class="btn" id="newM">+ Créer un match</button>
+ </div>
+ <div class="sec">
+  <h2>Mes analyses</h2>
+  <div class="mlist" id="mlist"></div>
+ </div>
+ <div class="sec">
+  <h2>Sauvegarde</h2>
+  <p class="note" style="margin-top:0">Les données sont enregistrées automatiquement sur ce téléphone, dans ce navigateur. Copie-les de temps en temps pour les garder ailleurs.</p>
+  <div class="row2" style="margin-top:10px"><button class="btn ghost" id="exp">Copier mes données</button><button class="btn ghost" id="imp">Importer</button></div>
+  <div id="impBox" style="display:none;margin-top:10px"><textarea id="impTxt" rows="4" style="width:100%;font-size:16px;border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)" placeholder="Colle ici les données copiées"></textarea><button class="btn" id="impGo" style="margin-top:8px">Importer ces données</button></div>
+ </div>
+</section>
+
+<section class="view" id="v-infos">
+ <div class="sec">
+  <h2>Informations du match</h2>
+  <label class="lbl" for="fDate">Date</label><input type="date" id="fDate" data-f="date">
+  <label class="lbl" for="fComp">Compétition</label><input id="fComp" data-f="comp" placeholder="Ex. Fédérale 1">
+  <label class="lbl" for="fJ">Journée / tour</label><input id="fJ" data-f="journee" placeholder="Ex. J12">
+  <label class="lbl" for="fD"><b style="color:var(--D)">D</b> Domicile</label><input id="fD" data-f="home" placeholder="Équipe à domicile">
+  <label class="lbl" for="fE"><b style="color:var(--E)">E</b> Extérieur</label><input id="fE" data-f="away" placeholder="Équipe à l'extérieur">
+ </div>
+ <button class="btn" data-go="direct">Commencer le direct</button>
+ <button class="btn ghost" id="delM" style="margin-top:10px">Supprimer ce match</button>
+</section>
+
+<style>
+.minute{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px;align-items:center}
+.minute button{height:56px;border-radius:14px;background:var(--card);border:1px solid var(--line);font:800 28px "Barlow Condensed"}
+.minute input{text-align:center;font:800 30px "Barlow Condensed";height:56px;padding:0}
+.minute label{grid-column:1/-1;font-size:13px;color:var(--mute);text-align:center;margin-bottom:-4px}
+.team{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.team button{padding:14px 8px;border-radius:14px;font:800 20px "Barlow Condensed";text-transform:uppercase;border:3px solid transparent;background:var(--card);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team button[data-t=D]{color:var(--D);border-color:color-mix(in srgb,var(--D) 30%,transparent)}
+.team button[data-t=E]{color:var(--E);border-color:color-mix(in srgb,var(--E) 30%,transparent)}
+.team button.on[data-t=D]{background:var(--D);color:#fff;border-color:var(--D)}
+.team button.on[data-t=E]{background:var(--E);color:#fff;border-color:var(--E)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.act{min-height:68px;border-radius:14px;background:var(--card);border:1px solid var(--line);font:700 19px/1.1 "Barlow Condensed";text-transform:uppercase;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .08s}
+.act:active{transform:scale(.96)}
+.act small{font:500 12px Barlow;text-transform:none;color:var(--mute)}
+.act.big{grid-column:1/-1;min-height:78px;font-size:24px;background:var(--red);color:#fff;border:0}
+.act.ok{border-left:6px solid var(--h1)}.act.ko{border-left:6px solid #9aa79f}
+.cards{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cards .act{min-height:60px}
+.cJ{background:#f5c400!important;color:#14211b!important;border:0!important}.cB{background:#fff!important;color:#14211b!important;border:2px solid #14211b!important}.cR{background:#d0171c!important;color:#fff!important;border:0!important}
+.flash{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--dark);color:#fff;padding:12px 20px;border-radius:14px;font:700 20px "Barlow Condensed";opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.flash.on{opacity:.95}
+.recent h3{display:flex;justify-content:space-between;align-items:center;margin:16px 0 6px;font-size:18px;text-transform:uppercase}
+.undo{padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font:600 14px Barlow}
+.ev{display:grid;grid-template-columns:44px 30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px;background:var(--card);border-radius:12px;margin-bottom:6px;width:100%;text-align:left}
+.ev .m{font:800 18px "Barlow Condensed"}
+.ev .t{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 14px "Barlow Condensed"}
+.ev .n{font:700 15px "Barlow Condensed";color:var(--mute)}
+</style>
+<section class="view" id="v-direct">
+ <div class="minute"><label for="min">Minute du match</label><button id="mMinus" aria-label="Minute moins">−</button><input id="min" type="number" inputmode="numeric" min="0" max="120"><button id="mPlus" aria-label="Minute plus">+</button></div>
+ <div class="team" id="teamSel"><button data-t="D" id="tD">Domicile</button><button data-t="E" id="tE">Extérieur</button></div>
+ <div class="acts">
+  <button class="act big" data-a="essai">Essai</button>
+  <button class="act ok" data-a="transfo_ok">Transfo ✓<small>réussie</small></button>
+  <button class="act ko" data-a="transfo_ko">Transfo ✗<small>manquée</small></button>
+  <button class="act ok" data-a="pen_ok">Pénalité ✓<small>réussie</small></button>
+  <button class="act ko" data-a="pen_ko">Pénalité ✗<small>manquée</small></button>
+  <button class="act" data-a="drop">Drop</button>
+  <button class="act" data-a="gratt">Grattage</button>
+  <div class="cards"><button class="act cJ" data-a="carton_J">Carton J</button><button class="act cB" data-a="carton_B">Carton B</button><button class="act cR" data-a="carton_R">Carton R</button></div>
+ </div>
+ <div class="recent"><h3>Dernières actions <button class="undo" id="undo">↶ Annuler la dernière</button></h3><div id="recent"></div></div>
+</section>
+
+<style>
+.cat{border-radius:16px;overflow:hidden;margin-bottom:12px;background:var(--card);border:1px solid var(--line)}
+.cat h2{margin:0;padding:8px 14px;font-size:18px;text-transform:uppercase;color:#fff}
+.colh{display:grid;grid-template-columns:minmax(0,1fr) 132px 132px;gap:6px;padding:6px 10px 0;font:700 13px "Barlow Condensed";text-align:center}
+.st{display:grid;grid-template-columns:minmax(0,1fr) 132px 132px;gap:6px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
+.st .name{font-weight:600;font-size:15px;line-height:1.2}
+.ctr{display:grid;grid-template-columns:40px minmax(0,1fr) 48px;align-items:center;border-radius:12px;overflow:hidden}
+.ctr button{height:48px;font:800 24px "Barlow Condensed";color:#fff}
+.ctr .mi{background:color-mix(in srgb,var(--c) 55%,#777);height:48px;font-size:22px}
+.ctr .pl{background:var(--c)}
+.ctr output{text-align:center;font:800 24px "Barlow Condensed";background:color-mix(in srgb,var(--c) 12%,var(--card));height:48px;line-height:48px}
+@media(max-width:380px){.colh,.st{grid-template-columns:minmax(0,1fr) 116px 116px}.ctr{grid-template-columns:34px minmax(0,1fr) 44px}}
+</style>
+<section class="view" id="v-stats"><div id="statsBox"></div></section>
+
+<style>
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.tbl td:first-child,.tbl th:first-child{text-align:left}
+.tbl .grp td{font:700 14px "Barlow Condensed";text-transform:uppercase;padding-top:12px;color:var(--mute)}
+.tbl .tot{font-weight:700}
+.hd1{color:var(--h1)}.hd2{color:var(--h2)}
+.chalf{font:700 16px "Barlow Condensed";text-transform:uppercase;margin:12px 0 6px;padding:4px 10px;border-radius:8px;color:#fff;display:inline-block}
+.empty{color:var(--mute);font-size:14px;margin:4px 0}
+</style>
+<section class="view" id="v-bilan">
+ <div class="sec"><h2>Récapitulatif</h2><div class="scroll" id="recap"></div></div>
+ <div class="sec"><h2>Chronologie</h2><p class="note" style="margin-top:0">Touche une ligne pour la corriger ou la supprimer.</p><div id="chrono"></div></div>
+ <button class="btn ghost" id="copyB">Copier le bilan (texte)</button>
+</section>
+</main>
+
+<style>
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:var(--dark);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.nav button{background:none;color:#9aa79f;padding:8px 2px;border-radius:10px;font:700 14px "Barlow Condensed";text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:#fff;background:#24332a}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sh{background:var(--card);width:100%;max-width:640px;margin:0 auto;border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sh h3{margin:0 0 10px;font-size:22px;text-transform:uppercase}
+.pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pad button{height:50px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font:800 20px "Barlow Condensed"}
+.pad button.on{background:var(--red);color:#fff}
+</style>
+<nav class="nav" id="nav">
+ <button data-go="matchs"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Matchs</button>
+ <button data-go="infos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Infos</button>
+ <button data-go="direct"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)"/><path d="M9 15l6-6M10 11l3 3"/></svg>Direct</button>
+ <button data-go="stats"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Stats</button>
+ <button data-go="bilan"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>Bilan</button>
+</nav>
+<div class="sheet" id="sheet"><div class="sh" id="sh"></div></div>
+<div class="flash" id="flash"></div>
+
+<script>
+{
+const KEY='pageDirectRugby.v1';
+const CATS=[
+ {k:'disc',t:'Discipline',c:'#d0312d',items:[['fautes','Fautes sifflées'],['enav','En-avants']]},
+ {k:'touche',t:'Touches',c:'#2e7d4f',items:[['t_g','Gagnées'],['t_p','Perdues'],['t_v','Volées']]},
+ {k:'melee',t:'Mêlées',c:'#6c4fa6',items:[['m_g','Gagnées'],['m_p','Perdues'],['m_v','Volées']]},
+ {k:'autres',t:'Autres actions',c:'#4f5d55',items:[['bp','Ballons perdus'],['cp','Coups de pied']]}
+];
+const ACT={essai:['Essai',5],transfo_ok:['Transfo ✓',2],transfo_ko:['Transfo ✗',0],pen_ok:['Pénalité ✓',3],pen_ko:['Pénalité ✗',0],drop:['Drop',3],gratt:['Grattage',0],carton_J:['Carton jaune',0],carton_B:['Carton blanc',0],carton_R:['Carton rouge',0]};
+const NUMQ=['essai','carton_J','carton_B','carton_R'];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const blankStats=()=>{const o={};for(const h of['1','2']){o[h]={D:{},E:{}};for(const c of CATS)for(const[k]of c.items){o[h].D[k]=0;o[h].E[k]=0}}return o};
+
+let db={matches:[],cur:null,view:'matchs'};
+try{const r=localStorage.getItem(KEY);if(r)db=Object.assign(db,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const M=()=>db.matches.find(m=>m.id===db.cur);
+let team='D';
+
+function newMatch(){
+ const m={id:uid(),date:today(),comp:'',journee:'',home:'',away:'',half:'1',minute:0,events:[],stats:blankStats(),created:Date.now()};
+ db.matches.unshift(m);db.cur=m.id;save();go('infos');
+}
+function score(m,h){let s={D:0,E:0};for(const e of m.events)if(!h||e.half===h)s[e.team]+=ACT[e.type][1];return s}
+const tn=(m,t)=>t==='D'?(m.home||'Domicile'):(m.away||'Extérieur');
+
+function flash(t){const f=$('#flash');f.textContent=t;f.classList.add('on');clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove('on'),700)}
+
+function go(v){
+ if(!M()&&v!=='matchs')v='matchs';
+ db.view=v;save();
+ $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
+ render();window.scrollTo(0,0);
+}
+
+function renderTop(){
+ const m=M();
+ $('#top').style.display=m?'':'none';
+ if(!m)return;
+ $('#nD').textContent=tn(m,'D');$('#nE').textContent=tn(m,'E');
+ const s=score(m);$('#score').innerHTML=s.D+'<i>–</i>'+s.E;
+ $$('#halves button').forEach(b=>b.classList.toggle('on',b.dataset.h===m.half));
+}
+
+function renderMatchs(){
+ const l=$('#mlist');
+ if(!db.matches.length){l.innerHTML='<p class="empty">Aucune analyse pour l\'instant.</p>';return}
+ l.innerHTML=db.matches.map(m=>{const s=score(m);return`<button data-id="${esc(m.id)}" class="${m.id===db.cur?'cur':''}"><span><b>${esc(tn(m,'D'))} – ${esc(tn(m,'E'))}</b><small>${esc(m.date?m.date.split('-').reverse().join('/'):'')} ${esc(m.comp)} ${esc(m.journee)}</small></span><span class="s">${s.D} – ${s.E}</span></button>`}).join('');
+}
+
+function renderInfos(){const m=M();$$('[data-f]').forEach(i=>{if(document.activeElement!==i)i.value=m[i.dataset.f]||''})}
+
+function evRow(e,m){
+ const lab=ACT[e.type][0];
+ return`<button class="ev" data-ev="${esc(e.id)}"><span class="m">${e.min}'</span><span class="t" style="background:var(--${e.team})">${e.team}</span><span>${lab}</span><span class="n">${e.num?'N° '+esc(e.num):''}</span></button>`;
+}
+
+function renderDirect(){
+ const m=M();
+ if(document.activeElement!==$('#min'))$('#min').value=m.minute;
+ $('#tD').textContent=tn(m,'D');$('#tE').textContent=tn(m,'E');
+ $$('#teamSel button').forEach(b=>b.classList.toggle('on',b.dataset.t===team));
+ const ev=m.events.filter(e=>e.half===m.half).slice(-5).reverse();
+ $('#recent').innerHTML=ev.length?ev.map(e=>evRow(e,m)).join(''):'<p class="empty">Aucune action sur cette mi-temps.</p>';
+}
+
+function renderStats(){
+ const m=M(),h=m.half,st=m.stats[h];
+ $('#statsBox').innerHTML=CATS.map(c=>`<div class="cat"><h2 style="background:${c.c}">${c.t}</h2>
+ <div class="colh"><span></span><span style="color:var(--D)">D · ${esc(tn(m,'D'))}</span><span style="color:var(--E)">E · ${esc(tn(m,'E'))}</span></div>
+ ${c.items.map(([k,l])=>`<div class="st"><span class="name">${l}</span>${['D','E'].map(t=>`<div class="ctr" style="--c:var(--${t})"><button class="mi" data-s="${k}" data-t="${t}" data-d="-1" aria-label="${l} ${t} moins">−</button><output>${st[t][k]}</output><button class="pl" data-s="${k}" data-t="${t}" data-d="1" aria-label="${l} ${t} plus">+</button></div>`).join('')}</div>`).join('')}</div>`).join('');
+}
+
+function recapHTML(m){
+ const s1=score(m,'1'),s2=score(m,'2'),s=score(m);
+ const cnt=(h,t,ty)=>m.events.filter(e=>(!h||e.half===h)&&e.team===t&&e.type===ty).length;
+ const sv=(h,t,k)=>h?m.stats[h][t][k]:m.stats['1'][t][k]+m.stats['2'][t][k];
+ const row=(l,f)=>`<tr><td>${l}</td>${['1','2',null].map(h=>['D','E'].map(t=>`<td class="${h?'':'tot'}">${f(h,t)}</td>`).join('')).join('')}</tr>`;
+ let r=`<table class="tbl"><thead><tr><th></th><th colspan="2" class="hd1">1re MT</th><th colspan="2" class="hd2">2e MT</th><th colspan="2">Total</th></tr><tr><th></th>${'<th style="color:var(--D)">D</th><th style="color:var(--E)">E</th>'.repeat(3)}</tr></thead><tbody>`;
+ r+=`<tr class="tot"><td>Score</td><td>${s1.D}</td><td>${s1.E}</td><td>${s2.D}</td><td>${s2.E}</td><td>${s.D}</td><td>${s.E}</td></tr>`;
+ r+='<tr class="grp"><td colspan="7">Chronologie</td></tr>';
+ for(const k of Object.keys(ACT))r+=row(ACT[k][0],(h,t)=>cnt(h,t,k));
+ for(const c of CATS){r+=`<tr class="grp"><td colspan="7">${c.t}</td></tr>`;for(const[k,l]of c.items)r+=row(l,(h,t)=>sv(h,t,k))}
+ return r+'</tbody></table>';
+}
+
+function renderBilan(){
+ const m=M();
+ $('#recap').innerHTML=recapHTML(m);
+ $('#chrono').innerHTML=['1','2'].map(h=>{const ev=m.events.filter(e=>e.half===h).sort((a,b)=>a.min-b.min);
+  return`<span class="chalf" style="background:var(--h${h})">${h==='1'?'1re':'2e'} mi-temps</span>`+(ev.length?ev.map(e=>evRow(e,m)).join(''):'<p class="empty">Aucune action.</p>')}).join('');
+}
+
+function render(){
+ renderTop();const v=db.view;
+ if(v==='matchs')renderMatchs();else if(v==='infos')renderInfos();else if(v==='direct')renderDirect();else if(v==='stats')renderStats();else if(v==='bilan')renderBilan();
+}
+
+/* sheets */
+const sheet=$('#sheet'),sh=$('#sh');
+const close=()=>sheet.classList.remove('on');
+sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+const pad=sel=>`<div class="pad">${Array.from({length:23},(_,i)=>`<button data-n="${i+1}" class="${String(sel)===String(i+1)?'on':''}">${i+1}</button>`).join('')}</div>`;
+
+function askNum(ev){
+ sh.innerHTML=`<h3>${ACT[ev.type][0]} · ${esc(tn(M(),ev.team))} — N° du joueur</h3>${pad(ev.num)}<button class="btn ghost" id="skip" style="margin-top:12px">Passer</button>`;
+ sheet.classList.add('on');
+ sh.onclick=e=>{const n=e.target.closest('[data-n]');if(n){ev.num=n.dataset.n;save();close();render();flash('N° '+ev.num)}else if(e.target.id==='skip')close()};
+}
+
+function editEv(id){
+ const m=M(),ev=m.events.find(e=>e.id===id);if(!ev)return;
+ const draw=()=>{sh.innerHTML=`<h3>Corriger : ${ACT[ev.type][0]}</h3>
+ <div class="minute"><label for="eMin">Minute</label><button data-x="m-">−</button><input id="eMin" type="number" inputmode="numeric" value="${ev.min}"><button data-x="m+">+</button></div>
+ <div class="team"><button data-t="D" class="${ev.team==='D'?'on':''}">${esc(tn(m,'D'))}</button><button data-t="E" class="${ev.team==='E'?'on':''}">${esc(tn(m,'E'))}</button></div>
+ <div class="row2" style="margin-bottom:10px"><button class="btn ghost" data-x="h1" style="${ev.half==='1'?'background:var(--h1);color:#fff;border:0':''}">1re MT</button><button class="btn ghost" data-x="h2" style="${ev.half==='2'?'background:var(--h2);color:#fff;border:0':''}">2e MT</button></div>
+ ${NUMQ.includes(ev.type)?'<span class="lbl">N° du joueur</span>'+pad(ev.num)+'<button class="btn ghost" data-x="nonum" style="margin-top:6px">Sans numéro</button>':''}
+ <div class="row2" style="margin-top:12px"><button class="btn" data-x="del" style="background:#555">Supprimer</button><button class="btn" data-x="ok">Valider</button></div>`;
+ $('#eMin').onchange=e=>{ev.min=Math.max(0,parseInt(e.target.value)||0);save()}};
+ draw();sheet.classList.add('on');
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset.x;
+  if(b.dataset.t){ev.team=b.dataset.t}else if(b.dataset.n){ev.num=b.dataset.n}
+  else if(x==='m-')ev.min=Math.max(0,ev.min-1);else if(x==='m+')ev.min++;
+  else if(x==='h1')ev.half='1';else if(x==='h2')ev.half='2';else if(x==='nonum')ev.num='';
+  else if(x==='del'){m.events=m.events.filter(z=>z!==ev);save();close();render();flash('Supprimée');return}
+  else if(x==='ok'){save();close();render();return}
+  save();draw();render()};
+}
+
+/* events */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||sheet.contains(b))return;
+ const m=M();
+ if(b.dataset.go){go(b.dataset.go);return}
+ if(b.id==='newM')return newMatch();
+ if(b.dataset.id){db.cur=b.dataset.id;go('direct');return}
+ if(b.dataset.h&&m){m.half=b.dataset.h;save();render();return}
+ if(b.dataset.ev){editEv(b.dataset.ev);return}
+ if(!m)return;
+ if(b.dataset.t&&b.closest('#teamSel')){team=b.dataset.t;renderDirect();return}
+ if(b.id==='mMinus'){m.minute=Math.max(0,m.minute-1);save();renderDirect();return}
+ if(b.id==='mPlus'){m.minute++;save();renderDirect();return}
+ if(b.dataset.a){
+  const ev={id:uid(),half:m.half,min:m.minute,team,type:b.dataset.a,num:'',at:Date.now()};
+  m.events.push(ev);save();render();flash(ACT[ev.type][0]+' · '+team);
+  if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}
+  if(NUMQ.includes(ev.type))askNum(ev);return}
+ if(b.id==='undo'){const ev=m.events.filter(z=>z.half===m.half).pop();if(ev){m.events=m.events.filter(z=>z!==ev);save();render();flash('Annulée')}return}
+ if(b.dataset.s){const o=m.stats[m.half][b.dataset.t];o[b.dataset.s]=Math.max(0,o[b.dataset.s]+ +b.dataset.d);save();b.parentNode.querySelector('output').textContent=o[b.dataset.s];if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}return}
+ if(b.id==='delM'){
+  sh.innerHTML=`<h3>Supprimer ce match ?</h3><p>${esc(tn(m,'D'))} – ${esc(tn(m,'E'))}. Cette action est définitive.</p><div class="row2"><button class="btn ghost" data-x="no">Annuler</button><button class="btn" data-x="yes">Supprimer</button></div>`;
+  sheet.classList.add('on');sh.onclick=ev=>{const x=ev.target.closest('button')?.dataset.x;if(x==='yes'){db.matches=db.matches.filter(z=>z!==m);db.cur=null;save();close();go('matchs')}else if(x==='no')close()};return}
+ if(b.id==='copyB')return copyTxt(bilanTxt(m),'Bilan copié');
+});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='exp')copyTxt(JSON.stringify(db.matches),'Données copiées');
+ if(b.id==='imp'){const x=$('#impBox');x.style.display=x.style.display==='none'?'block':'none'}
+ if(b.id==='impGo'){try{const a=JSON.parse($('#impTxt').value);if(!Array.isArray(a))throw 0;for(const mm of a)if(mm&&mm.id&&!db.matches.some(z=>z.id===mm.id))db.matches.push(mm);save();$('#impTxt').value='';$('#impBox').style.display='none';render();flash('Importé')}catch(_){flash('Données invalides')}}
+});
+function copyTxt(t,ok){try{navigator.clipboard.writeText(t).then(()=>flash(ok),()=>flash('Copie impossible'))}catch(_){flash('Copie impossible')}}
+function bilanTxt(m){
+ const s=score(m),L=[`${tn(m,'D')} ${s.D} – ${s.E} ${tn(m,'E')}`,`${m.date} · ${m.comp} · ${m.journee}`,''];
+ for(const h of['1','2']){L.push(h==='1'?'1re MI-TEMPS':'2e MI-TEMPS');for(const e of m.events.filter(z=>z.half===h).sort((a,b)=>a.min-b.min))L.push(`${e.min}' ${e.team} ${ACT[e.type][0]}${e.num?' N°'+e.num:''}`);
+  for(const c of CATS)for(const[k,l]of c.items)L.push(`${c.t} – ${l} : D ${m.stats[h].D[k]} / E ${m.stats[h].E[k]}`);L.push('')}
+ return L.join('\n');
+}
+$('#min').addEventListener('input',e=>{const m=M();if(m){m.minute=Math.max(0,parseInt(e.target.value)||0);save()}});
+$$('[data-f]').forEach(i=>i.addEventListener('input',()=>{const m=M();if(m){m[i.dataset.f]=i.value;save();renderTop()}}));
+go(db.view||'matchs');
+}
+</script>
+</body>
+</html>
