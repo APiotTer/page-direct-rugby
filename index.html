@@ -117,7 +117,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 </style>
 <section class="view" id="v-direct">
  <div class="last" id="last"></div>
- <div class="blk"><h2>Points</h2><div class="pts"><button class="act" style="background:var(--red)" data-flow="essai">Essai</button><button class="act" style="background:var(--dark)" data-flow="pen">Pénalité</button></div></div>
+ <div class="blk"><h2>Points</h2><div class="pts"><button class="act" style="background:#1f62b5" data-flow="essai">Essai</button><button class="act" style="background:#163f73" data-flow="pen">Pénalité</button></div></div>
  <div class="blk"><h2>Cartons</h2><div class="cards"><button class="act cJ" data-flow="carton_J">Jaune</button><button class="act cB" data-flow="carton_B">Blanc</button><button class="act cR" data-flow="carton_R">Rouge</button></div></div>
  <div id="statsBox"></div>
 </section>
@@ -209,10 +209,10 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 {
 const KEY='pageDirectRugby.v1';
 const CATS=[
- {t:'Discipline',c:'#d0312d',items:[['fautes','Fautes sifflées'],['enav','En-avants']]},
- {t:'Touches',c:'#2e7d4f',items:[['t_g','Gagnées'],['t_p','Perdues'],['t_v','Volées']]},
- {t:'Mêlées',c:'#6c4fa6',items:[['m_g','Gagnées'],['m_p','Perdues'],['m_v','Volées']]},
- {t:'Autres actions',c:'#4f5d55',items:[['bp','Ballons perdus'],['cp','Coups de pied'],['drop','Drops']]}
+ {t:'Discipline',c:'#6c4fa6',items:[['fautes','Fautes sifflées'],['enav','En-avants']]},
+ {t:'Touches',c:'#d9731a',items:[['t_g','Gagnées'],['t_p','Perdues'],['t_v','Volées']]},
+ {t:'Mêlées',c:'#8a5a3b',items:[['m_g','Gagnées'],['m_p','Perdues'],['m_v','Volées']]},
+ {t:'Autres actions',c:'#66706b',items:[['bp','Ballons perdus'],['cp','Coups de pied'],['drop','Drops']]}
 ];
 const LBL={};for(const c of CATS)for(const[k,l]of c.items)LBL[k]=l;
 const ACT={essai:['Essai',5],transfo_ok:['Transfo réussie',2],transfo_ko:['Transfo ratée',0],pen_ok:['Pénalité réussie',3],pen_ko:['Pénalité ratée',0],carton_J:['Carton jaune',0],carton_B:['Carton blanc',0],carton_R:['Carton rouge',0],drop:['Drop',3],gratt:['Grattage',0]};
