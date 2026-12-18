@@ -142,13 +142,15 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 <style>
 .gb{display:flex;justify-content:space-between;align-items:center;width:100%;margin:14px 0 6px;padding:14px 16px;border-radius:14px;color:#fff;font:800 20px "Barlow Condensed";text-transform:uppercase}
 .gb::after{content:"▾ Graphique";font:600 13px Barlow;text-transform:none;opacity:.9}
-.gb.open::after{content:"▴ Masquer"}
+.gb.open::after{content:"▴ Tableau"}
 .gc .chart{border-width:2px}
 .chart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 .chart h2{margin:0 0 2px;font-size:20px;text-transform:uppercase}
 .chart .sub{font-size:13px;color:var(--mute);margin:0 0 10px}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-bottom:8px}
 .leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.du{margin:10px 0}.dl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}.dl span{font:800 18px "Barlow Condensed"}.dl span:first-child{color:var(--D)}.dl span:last-child{color:var(--E)}.dl b{font-weight:600;text-align:center}
+.db{display:flex;height:18px;gap:2px;border-radius:9px;overflow:hidden;margin-top:3px}
 .bf{display:grid;grid-template-columns:minmax(0,1fr) 30px 92px 30px minmax(0,1fr);align-items:center;gap:4px;margin:6px 0;font-size:13px}
 .bf .lab{text-align:center;font-weight:600;line-height:1.1}
 .bf .v{font:700 15px "Barlow Condensed";text-align:center}
@@ -166,7 +168,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 #lineW text{font:600 11px Barlow;fill:var(--mute)}
 </style>
 <section class="view" id="v-bilan">
- <div class="sec"><h2>Tableau complet</h2><p class="note" style="margin-top:0">Touche une catégorie pour afficher son graphique.</p><div id="recap"></div></div>
+ <div class="sec"><h2>Tableau complet</h2><p class="note" style="margin-top:0">Touche une catégorie pour passer du tableau au graphique.</p><div id="recap"></div></div>
  <button class="btn" id="jOne">Exporter pour Claude (JSON)</button>
  <button class="btn ghost" id="xOne" style="margin-top:10px">Exporter en Excel</button>
  <button class="btn ghost" id="copyB" style="margin-top:10px">Copier le bilan (texte)</button>
@@ -212,10 +214,11 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 {
 const KEY='pageDirectRugby.v1';
 const CATS=[
- {t:'Discipline',c:'#ff6a00',items:[['fautes','Fautes sifflées'],['enav','En-avants']]},
- {t:'Touches',c:'#00a3c4',items:[['t_g','Gagnées'],['t_p','Perdues'],['t_v','Volées']]},
- {t:'Mêlées',c:'#7b4dff',items:[['m_g','Gagnées'],['m_p','Perdues'],['m_v','Volées']]},
- {t:'Autres actions',c:'#6b7a85',items:[['bp','Ballons perdus'],['cp','Coups de pied'],['drop','Drops']]}
+ {t:'Discipline',c:'#f59e0b',items:[['fautes','Fautes sifflées'],['enav','En-avants'],['bp','Ballons perdus']]},
+ {t:'Touches',c:'#0ea5e9',items:[['t_g','Gagnées'],['t_p','Perdues'],['t_v','Volées'],['t_pen','Pénalités sur touche']]},
+ {t:'Mêlées',c:'#c026d3',items:[['m_g','Gagnées'],['m_p','Perdues'],['m_v','Volées'],['m_pen','Pénalités sur mêlée']]},
+ {t:'Plaquages',c:'#0d9488',items:[['pl_r','Réussis'],['pl_m','Ratés']]},
+ {t:'Autres actions',c:'#64748b',items:[['cp','Coups de pied'],['gratt','Grattages'],['drop','Drops']]}
 ];
 const LBL={};for(const c of CATS)for(const[k,l]of c.items)LBL[k]=l;
 const ACT={essai:['Essai',5],transfo_ok:['Transfo réussie',2],transfo_ko:['Transfo ratée',0],pen_ok:['Pénalité réussie',3],pen_ko:['Pénalité ratée',0],carton_J:['Carton jaune',0],carton_B:['Carton blanc',0],carton_R:['Carton rouge',0],drop:['Drop',3],gratt:['Grattage',0]};
@@ -233,7 +236,7 @@ const sv=(m,h,t,k)=>(m.stats[h][t][k]||0);
 let db={matches:[],cur:null,view:'matchs'};
 try{const r=localStorage.getItem(KEY);if(r)db=Object.assign(db,JSON.parse(r))}catch(e){}
 /* ancienne version : les drops passent dans les compteurs */
-for(const m of db.matches){m.lastMin=m.lastMin||{};for(const e of m.events.filter(e=>e.type==='drop')){const o=m.stats[e.half][e.team];o.drop=(o.drop||0)+1}m.events=m.events.filter(e=>e.type!=='drop')}
+for(const m of db.matches){m.lastMin=m.lastMin||{};for(const e of m.events.filter(e=>e.type==='drop')){const o=m.stats[e.half][e.team];o.drop=(o.drop||0)+1}m.events=m.events.filter(e=>e.type!=='drop');for(const e of m.events.filter(e=>e.type==='gratt')){const o=m.stats[e.half][e.team];o.gratt=(o.gratt||0)+1}m.events=m.events.filter(e=>e.type!=='gratt')}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 save();
 const M=()=>db.matches.find(m=>m.id===db.cur);
@@ -290,7 +293,7 @@ function recapHTML(m){
  const row=(l,f)=>`<tr><td>${l}</td>${['1','2',null].map(h=>['D','E'].map(t=>`<td class="${h?'':'tot'}">${f(h,t)}</td>`).join('')).join('')}</tr>`;
  const head=`<thead><tr><th></th><th colspan="2" class="hd1">1re MT</th><th colspan="2" class="hd2">2e MT</th><th colspan="2">Total</th></tr><tr><th></th>${(`<th style="color:var(--D)">${esc(tn(m,'D'))}</th><th style="color:var(--E)">${esc(tn(m,'E'))}</th>`).repeat(3)}</tr></thead>`;
  const G=chartsHTML(m);
- const grp=(id,title,color,rows)=>`<button class="gb${OPEN.has(id)?' open':''}" data-g="${id}" style="background:${color}">${title}</button><div class="gc">${OPEN.has(id)?G[id]:''}</div><div style="overflow-x:auto"><table class="tbl">${head}<tbody>${rows}</tbody></table></div>`;
+ const grp=(id,title,color,rows)=>`<button class="gb${OPEN.has(id)?' open':''}" data-g="${id}" style="background:${color}">${title}</button>${OPEN.has(id)?`<div class="gc">${G[id]}</div>`:`<div style="overflow-x:auto"><table class="tbl">${head}<tbody>${rows}</tbody></table></div>`}`;
  let r=grp('score','Score','#14211b',`<tr class="tot"><td>Score</td><td>${s1.D}</td><td>${s1.E}</td><td>${s2.D}</td><td>${s2.E}</td><td>${s.D}</td><td>${s.E}</td></tr>`);
  r+=grp('pts','Points et cartons','#1f6fe0',EVK.map(k=>row(ACT[k][0],(h,t)=>h?cnt(m,t,k,h):cnt(m,t,k))).join(''));
  for(const c of CATS)r+=grp(c.t,c.t,c.c,c.items.map(([k,l])=>row(l,(h,t)=>st(h,t,k))).join(''));
@@ -414,10 +417,9 @@ const cnt=(m,t,ty,h)=>m.events.filter(e=>e.team===t&&e.type===ty&&(!h||e.half===
 const pct=(a,b)=>b?Math.round(100*a/b):null;
 function chartsHTML(m){
  const T=['D','E'],nm=t=>esc(tn(m,t)),col=t=>`var(--${t})`;
- const leg=`<div class="leg"><span><i style="background:var(--D)"></i>${nm('D')}</span><span><i style="background:var(--E)"></i>${nm('E')}</span><span><i style="background:var(--mute);opacity:.45"></i>teinte claire = 2e MT</span></div>`;
- const bf=(rows)=>{const mx=Math.max(1,...rows.flatMap(r=>T.map(t=>r.a[t]+r.b[t])));
-  return rows.map(r=>{const seg=t=>`<span style="width:${100*r.a[t]/mx}%;background:${col(t)}"></span><span style="width:${100*r.b[t]/mx}%;background:${col(t)};opacity:.45"></span>`;
-  return`<div class="bf" title="${r.l} : ${nm('D')} ${r.a.D+r.b.D} (1re ${r.a.D} · 2e ${r.b.D}) / ${nm('E')} ${r.a.E+r.b.E} (1re ${r.a.E} · 2e ${r.b.E})"><div class="bar l"><span style="width:${100*r.b.D/mx}%;background:${col('D')};opacity:.45"></span><span style="width:${100*r.a.D/mx}%;background:${col('D')}"></span></div><span class="v">${r.a.D+r.b.D}</span><span class="lab">${r.l}</span><span class="v">${r.a.E+r.b.E}</span><div class="bar">${seg('E')}</div></div>`}).join('')};
+ const leg=`<div class="leg"><span><i style="background:var(--D)"></i>${nm('D')}</span><span><i style="background:var(--E)"></i>${nm('E')}</span></div>`;
+ const bf=(rows)=>rows.map(r=>{const d=r.a.D+r.b.D,e=r.a.E+r.b.E,n=d+e,pd=n?Math.round(100*d/n):0;
+  return`<div class="du" title="${r.l} : ${nm('D')} ${d} / ${nm('E')} ${e}"><div class="dl"><span>${n?pd+'%':''}</span><b>${r.l}</b><span>${n?(100-pd)+'%':''}</span></div><div class="db">${n?`${d?`<span style="flex:${d};background:${col('D')}"></span>`:''}${e?`<span style="flex:${e};background:${col('E')}"></span>`:''}`:'<span style="flex:1;background:var(--line)"></span>'}</div></div>`}).join('');
  const stRow=(k,l)=>({l,a:{D:sv(m,'1','D',k),E:sv(m,'1','E',k)},b:{D:sv(m,'2','D',k),E:sv(m,'2','E',k)}});
  const evRowC=(ty,l)=>({l,a:{D:cnt(m,'D',ty,'1'),E:cnt(m,'E',ty,'1')},b:{D:cnt(m,'D',ty,'2'),E:cnt(m,'E',ty,'2')}});
  const card=(t,sub,body,lg=1)=>`<div class="chart">${t?`<h2>${t}</h2>`:''}${sub?`<p class="sub">${sub}</p>`:''}${lg?leg:''}${body}</div>`;
@@ -434,7 +436,8 @@ function chartsHTML(m){
   ['Mêlées',t=>rate(t,sv(m,'1',t,'m_g')+sv(m,'2',t,'m_g'),sv(m,'1',t,'m_p')+sv(m,'2',t,'m_p'))]];
  G.score=h;const rate1=(i,sub)=>card('Taux de réussite',sub,T.map(t=>pcRow(rz[i][0],rz[i][1](t),t)).join(''),0);
  G.pts=rate1(0,'Transfos et pénalités réussies ÷ tentées.')+card('','',bf([evRowC('essai','Essais'),evRowC('pen_ok','Pénalités réussies'),evRowC('carton_J','Cartons jaunes'),evRowC('carton_B','Cartons blancs'),evRowC('carton_R','Cartons rouges')]));
- for(const c of CATS)G[c.t]=card('','',bf(c.items.map(([k,l])=>stRow(k,l))))+(c.t==='Touches'?rate1(1,'Gagnées ÷ (gagnées + perdues).'):c.t==='Mêlées'?rate1(2,'Gagnées ÷ (gagnées + perdues).'):'');
+ rz.push(['Plaquages',t=>rate(t,sv(m,'1',t,'pl_r')+sv(m,'2',t,'pl_r'),sv(m,'1',t,'pl_m')+sv(m,'2',t,'pl_m'))]);
+ for(const c of CATS)G[c.t]=card('','Part de chaque équipe sur l\'ensemble du match.',bf(c.items.map(([k,l])=>stRow(k,l))))+(c.t==='Touches'?rate1(1,'Gagnées ÷ (gagnées + perdues).'):c.t==='Mêlées'?rate1(2,'Gagnées ÷ (gagnées + perdues).'):c.t==='Plaquages'?rate1(3,'Réussis ÷ (réussis + ratés).'):'');
  return G;
 }
 function drawLine(m){
