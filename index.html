@@ -92,7 +92,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 <style>
 .blk{margin-bottom:12px}
 .blk h2{margin:0 0 8px;font-size:18px;text-transform:uppercase;color:var(--mute)}
-.pts{display:grid;grid-template-columns:3fr 2fr;gap:8px}
+.pts{display:grid;gap:8px}.last:empty{display:none}
 .act{min-height:76px;border-radius:16px;font:800 24px/1 "Barlow Condensed";text-transform:uppercase;color:#fff;transition:transform .08s}
 .act:active{transform:scale(.96)}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -117,7 +117,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 </style>
 <section class="view" id="v-direct">
  <div class="last" id="last"></div>
- <div class="blk"><h2>Points</h2><div class="pts"><button class="act" style="background:#1f62b5" data-flow="essai">Essai</button><button class="act" style="background:#163f73" data-flow="pen">Pénalité</button></div></div>
+ <div class="blk"><h2>Points</h2><div class="pts"><button class="act" style="background:#1f6fe0" data-flow="essai">Essai</button><button class="act" style="background:#1fa35b" data-flow="pen">Pénalité</button></div></div>
  <div class="blk"><h2>Cartons</h2><div class="cards"><button class="act cJ" data-flow="carton_J">Jaune</button><button class="act cB" data-flow="carton_B">Blanc</button><button class="act cR" data-flow="carton_R">Rouge</button></div></div>
  <div id="statsBox"></div>
 </section>
@@ -140,6 +140,10 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 </section>
 
 <style>
+.gb{display:flex;justify-content:space-between;align-items:center;width:100%;margin:14px 0 6px;padding:14px 16px;border-radius:14px;color:#fff;font:800 20px "Barlow Condensed";text-transform:uppercase}
+.gb::after{content:"▾ Graphique";font:600 13px Barlow;text-transform:none;opacity:.9}
+.gb.open::after{content:"▴ Masquer"}
+.gc .chart{border-width:2px}
 .chart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 .chart h2{margin:0 0 2px;font-size:20px;text-transform:uppercase}
 .chart .sub{font-size:13px;color:var(--mute);margin:0 0 10px}
@@ -162,8 +166,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 #lineW text{font:600 11px Barlow;fill:var(--mute)}
 </style>
 <section class="view" id="v-bilan">
- <div id="charts"></div>
- <div class="sec"><h2>Tableau complet</h2><div style="overflow-x:auto" id="recap"></div></div>
+ <div class="sec"><h2>Tableau complet</h2><p class="note" style="margin-top:0">Touche une catégorie pour afficher son graphique.</p><div id="recap"></div></div>
  <button class="btn" id="jOne">Exporter pour Claude (JSON)</button>
  <button class="btn ghost" id="xOne" style="margin-top:10px">Exporter en Excel</button>
  <button class="btn ghost" id="copyB" style="margin-top:10px">Copier le bilan (texte)</button>
@@ -209,10 +212,10 @@ input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border
 {
 const KEY='pageDirectRugby.v1';
 const CATS=[
- {t:'Discipline',c:'#6c4fa6',items:[['fautes','Fautes sifflées'],['enav','En-avants']]},
- {t:'Touches',c:'#d9731a',items:[['t_g','Gagnées'],['t_p','Perdues'],['t_v','Volées']]},
- {t:'Mêlées',c:'#8a5a3b',items:[['m_g','Gagnées'],['m_p','Perdues'],['m_v','Volées']]},
- {t:'Autres actions',c:'#66706b',items:[['bp','Ballons perdus'],['cp','Coups de pied'],['drop','Drops']]}
+ {t:'Discipline',c:'#ff6a00',items:[['fautes','Fautes sifflées'],['enav','En-avants']]},
+ {t:'Touches',c:'#00a3c4',items:[['t_g','Gagnées'],['t_p','Perdues'],['t_v','Volées']]},
+ {t:'Mêlées',c:'#7b4dff',items:[['m_g','Gagnées'],['m_p','Perdues'],['m_v','Volées']]},
+ {t:'Autres actions',c:'#6b7a85',items:[['bp','Ballons perdus'],['cp','Coups de pied'],['drop','Drops']]}
 ];
 const LBL={};for(const c of CATS)for(const[k,l]of c.items)LBL[k]=l;
 const ACT={essai:['Essai',5],transfo_ok:['Transfo réussie',2],transfo_ko:['Transfo ratée',0],pen_ok:['Pénalité réussie',3],pen_ko:['Pénalité ratée',0],carton_J:['Carton jaune',0],carton_B:['Carton blanc',0],carton_R:['Carton rouge',0],drop:['Drop',3],gratt:['Grattage',0]};
@@ -224,7 +227,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const blankStats=()=>({'1':{D:{},E:{}},'2':{D:{},E:{}}});
-const dk=c=>`color-mix(in srgb,${c} 58%,#000)`;
+const dk=c=>`color-mix(in srgb,${c} 68%,#000)`;
 const sv=(m,h,t,k)=>(m.stats[h][t][k]||0);
 
 let db={matches:[],cur:null,view:'matchs'};
@@ -270,7 +273,7 @@ function opTxt(m,o){
 }
 function renderDirect(){
  const m=M();
- $('#last').innerHTML=`<span>${lastOp?'Dernière : ':''}${opTxt(m,lastOp)}</span>${lastOp?'<button class="undo" id="undo">↶ Annuler</button>':''}`;
+ $('#last').innerHTML=lastOp?`<span>Dernière : ${opTxt(m,lastOp)}</span><button class="undo" id="undo">↶ Annuler</button>`:'';
  $('#statsBox').innerHTML=CATS.map(c=>`<div class="cat"><h2 style="background:${c.c}">${c.t}</h2>
  <div class="colh"><span></span><span style="color:${c.c}">${esc(tn(m,'D'))}</span><span style="color:${dk(c.c)}">${esc(tn(m,'E'))}</span></div>
  ${c.items.map(([k,l])=>`<div class="st"><span class="name">${l}</span>${['D','E'].map(t=>{const a=sv(m,'1',t,k),b=sv(m,'2',t,k);return`<div class="ctr" style="--c:${t==='D'?c.c:dk(c.c)}"><button class="mi" data-s="${k}" data-t="${t}" data-d="-1" aria-label="${l} ${t} moins">−</button><output><b>${a+b}</b><small>${a} · ${b}</small></output><button data-s="${k}" data-t="${t}" data-d="1" aria-label="${l} ${t} plus">+</button></div>`}).join('')}</div>`).join('')}</div>`).join('');
@@ -283,18 +286,20 @@ function renderStats(){
 }
 function recapHTML(m){
  const s1=score(m,'1'),s2=score(m,'2'),s=score(m);
- const cnt=(h,t,ty)=>m.events.filter(e=>(!h||e.half===h)&&e.team===t&&e.type===ty).length;
  const st=(h,t,k)=>h?sv(m,h,t,k):sv(m,'1',t,k)+sv(m,'2',t,k);
  const row=(l,f)=>`<tr><td>${l}</td>${['1','2',null].map(h=>['D','E'].map(t=>`<td class="${h?'':'tot'}">${f(h,t)}</td>`).join('')).join('')}</tr>`;
- let r=`<table class="tbl"><thead><tr><th></th><th colspan="2" class="hd1">1re MT</th><th colspan="2" class="hd2">2e MT</th><th colspan="2">Total</th></tr><tr><th></th>${(`<th style="color:var(--D)">${esc(tn(m,'D'))}</th><th style="color:var(--E)">${esc(tn(m,'E'))}</th>`).repeat(3)}</tr></thead><tbody>`;
- r+=`<tr class="tot"><td>Score</td><td>${s1.D}</td><td>${s1.E}</td><td>${s2.D}</td><td>${s2.E}</td><td>${s.D}</td><td>${s.E}</td></tr><tr class="grp"><td colspan="7">Points et cartons</td></tr>`;
- for(const k of EVK)r+=row(ACT[k][0],(h,t)=>cnt(h,t,k));
- for(const c of CATS){r+=`<tr class="grp"><td colspan="7">${c.t}</td></tr>`;for(const[k,l]of c.items)r+=row(l,(h,t)=>st(h,t,k))}
- return r+'</tbody></table>';
+ const head=`<thead><tr><th></th><th colspan="2" class="hd1">1re MT</th><th colspan="2" class="hd2">2e MT</th><th colspan="2">Total</th></tr><tr><th></th>${(`<th style="color:var(--D)">${esc(tn(m,'D'))}</th><th style="color:var(--E)">${esc(tn(m,'E'))}</th>`).repeat(3)}</tr></thead>`;
+ const G=chartsHTML(m);
+ const grp=(id,title,color,rows)=>`<button class="gb${OPEN.has(id)?' open':''}" data-g="${id}" style="background:${color}">${title}</button><div class="gc">${OPEN.has(id)?G[id]:''}</div><div style="overflow-x:auto"><table class="tbl">${head}<tbody>${rows}</tbody></table></div>`;
+ let r=grp('score','Score','#14211b',`<tr class="tot"><td>Score</td><td>${s1.D}</td><td>${s1.E}</td><td>${s2.D}</td><td>${s2.E}</td><td>${s.D}</td><td>${s.E}</td></tr>`);
+ r+=grp('pts','Points et cartons','#1f6fe0',EVK.map(k=>row(ACT[k][0],(h,t)=>h?cnt(m,t,k,h):cnt(m,t,k))).join(''));
+ for(const c of CATS)r+=grp(c.t,c.t,c.c,c.items.map(([k,l])=>row(l,(h,t)=>st(h,t,k))).join(''));
+ return r;
 }
+const OPEN=new Set();
 function render(){
  renderTop();const v=db.view;
- if(v==='matchs')renderMatchs();else if(v==='infos')renderInfos();else if(v==='direct')renderDirect();else if(v==='stats')renderStats();else if(v==='bilan'){$('#recap').innerHTML=recapHTML(M());$('#charts').innerHTML=chartsHTML(M());drawLine(M())}
+ if(v==='matchs')renderMatchs();else if(v==='infos')renderInfos();else if(v==='direct')renderDirect();else if(v==='stats')renderStats();else if(v==='bilan'){$('#recap').innerHTML=recapHTML(M());drawLine(M())}
 }
 
 /* ---------- déroulés ---------- */
@@ -386,6 +391,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.flow)return FLOWS[b.dataset.flow]();
  if(b.dataset.s)return statFlow(b.dataset.s,b.dataset.t,+b.dataset.d);
  if(b.dataset.ev)return editEv(b.dataset.ev);
+ if(b.dataset.g){const g=b.dataset.g;OPEN.has(g)?OPEN.delete(g):OPEN.add(g);const y=b.getBoundingClientRect().top;render();const nb=document.querySelector(`[data-g="${CSS.escape(g)}"]`);if(nb)window.scrollBy(0,nb.getBoundingClientRect().top-y);return}
  if(b.id==='undo'&&lastOp){if(lastOp.k==='st'){const o=m.stats[lastOp.h][lastOp.t];o[lastOp.s]=Math.max(0,(o[lastOp.s]||0)-lastOp.d)}else{const ids=lastOp.evs.map(z=>z.id);m.events=m.events.filter(z=>!ids.includes(z.id))}lastOp=null;save();render();return flash('Annulée')}
  if(b.id==='xOne')return exportX([m],fname(m)+'.xlsx');
  if(b.id==='jOne')return dlJSON([m],fname(m)+'.json');
@@ -414,8 +420,8 @@ function chartsHTML(m){
   return`<div class="bf" title="${r.l} : ${nm('D')} ${r.a.D+r.b.D} (1re ${r.a.D} · 2e ${r.b.D}) / ${nm('E')} ${r.a.E+r.b.E} (1re ${r.a.E} · 2e ${r.b.E})"><div class="bar l"><span style="width:${100*r.b.D/mx}%;background:${col('D')};opacity:.45"></span><span style="width:${100*r.a.D/mx}%;background:${col('D')}"></span></div><span class="v">${r.a.D+r.b.D}</span><span class="lab">${r.l}</span><span class="v">${r.a.E+r.b.E}</span><div class="bar">${seg('E')}</div></div>`}).join('')};
  const stRow=(k,l)=>({l,a:{D:sv(m,'1','D',k),E:sv(m,'1','E',k)},b:{D:sv(m,'2','D',k),E:sv(m,'2','E',k)}});
  const evRowC=(ty,l)=>({l,a:{D:cnt(m,'D',ty,'1'),E:cnt(m,'E',ty,'1')},b:{D:cnt(m,'D',ty,'2'),E:cnt(m,'E',ty,'2')}});
- const card=(t,sub,body,lg=1)=>`<div class="chart"><h2>${t}</h2>${sub?`<p class="sub">${sub}</p>`:''}${lg?leg:''}${body}</div>`;
- let h=card('Évolution du score','Points cumulés minute par minute (les drops, sans minute, sont ajoutés en fin de match).',`<div id="lineW"><svg></svg></div>`,0);
+ const card=(t,sub,body,lg=1)=>`<div class="chart">${t?`<h2>${t}</h2>`:''}${sub?`<p class="sub">${sub}</p>`:''}${lg?leg:''}${body}</div>`;
+ const G={};let h=card('Évolution du score','Points cumulés minute par minute (les drops, sans minute, sont ajoutés en fin de match).',`<div id="lineW"><svg></svg></div>`,0);
  // répartition des points
  const parts=t=>[['Essais',5*cnt(m,t,'essai'),1],['Transfos',2*cnt(m,t,'transfo_ok'),.75],['Pénalités',3*cnt(m,t,'pen_ok'),.55],['Drops',3*(sv(m,'1',t,'drop')+sv(m,'2',t,'drop')),.35]];
  const mxP=Math.max(1,...T.map(t=>score(m)[t]));
@@ -426,10 +432,10 @@ function chartsHTML(m){
  const rz=[['Réussite au pied',t=>rate(t,cnt(m,t,'transfo_ok')+cnt(m,t,'pen_ok'),cnt(m,t,'transfo_ko')+cnt(m,t,'pen_ko'))],
   ['Touches',t=>rate(t,sv(m,'1',t,'t_g')+sv(m,'2',t,'t_g'),sv(m,'1',t,'t_p')+sv(m,'2',t,'t_p'))],
   ['Mêlées',t=>rate(t,sv(m,'1',t,'m_g')+sv(m,'2',t,'m_g'),sv(m,'1',t,'m_p')+sv(m,'2',t,'m_p'))]];
- h+=card('Taux de réussite','Pied : transfos et pénalités réussies ÷ tentées. Touches et mêlées : gagnées ÷ (gagnées + perdues).',rz.map(([l,f])=>T.map(t=>pcRow(l,f(t),t)).join('')).join(''),0);
- h+=card('Points et cartons','',bf([evRowC('essai','Essais'),evRowC('pen_ok','Pénalités réussies'),evRowC('carton_J','Cartons jaunes'),evRowC('carton_B','Cartons blancs'),evRowC('carton_R','Cartons rouges')]));
- for(const c of CATS)h+=card(c.t,'',bf(c.items.map(([k,l])=>stRow(k,l))));
- return h;
+ G.score=h;const rate1=(i,sub)=>card('Taux de réussite',sub,T.map(t=>pcRow(rz[i][0],rz[i][1](t),t)).join(''),0);
+ G.pts=rate1(0,'Transfos et pénalités réussies ÷ tentées.')+card('','',bf([evRowC('essai','Essais'),evRowC('pen_ok','Pénalités réussies'),evRowC('carton_J','Cartons jaunes'),evRowC('carton_B','Cartons blancs'),evRowC('carton_R','Cartons rouges')]));
+ for(const c of CATS)G[c.t]=card('','',bf(c.items.map(([k,l])=>stRow(k,l))))+(c.t==='Touches'?rate1(1,'Gagnées ÷ (gagnées + perdues).'):c.t==='Mêlées'?rate1(2,'Gagnées ÷ (gagnées + perdues).'):'');
+ return G;
 }
 function drawLine(m){
  const svg=$('#lineW svg');if(!svg)return;
