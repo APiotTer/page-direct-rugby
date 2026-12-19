@@ -89,10 +89,10 @@ input,textarea{font:inherit;font-size:16px;color:var(--tx);background:var(--soft
  <p class="lead">Les noms et couleurs servent partout dans l'appli.</p>
  <div class="card">
   <h2>Mon équipe</h2><div class="seg" id="hsel" style="background:var(--soft);margin-bottom:10px"></div>
-  <input id="fM" data-tm="mine" placeholder="Nom de ton équipe"><span class="lbl">Couleur</span><div class="sw" id="swM"></div><span class="lbl">2e couleur (facultatif)</span><div class="sw" id="sw2M"></div>
+  <input id="fM" data-tm="mine" placeholder="Nom de ton équipe"><span class="lbl">Couleur · touche 1 ou 2 couleurs</span><div class="sw" id="swM"></div>
  </div>
  <div class="card"><h2>Adversaire</h2>
-  <input id="fO" data-tm="opp" placeholder="Nom de l'adversaire"><span class="lbl">Couleur</span><div class="sw" id="swO"></div><span class="lbl">2e couleur (facultatif)</span><div class="sw" id="sw2O"></div>
+  <input id="fO" data-tm="opp" placeholder="Nom de l'adversaire"><span class="lbl">Couleur · touche 1 ou 2 couleurs</span><div class="sw" id="swO"></div>
  </div>
  <div class="card">
   <label class="lbl" for="fDate" style="margin-top:0">Date</label><input type="date" id="fDate" data-f="date">
@@ -126,8 +126,9 @@ input,textarea{font:inherit;font-size:16px;color:var(--tx);background:var(--soft
 .prog .mk{position:absolute;width:12px;height:12px;border-radius:50%;transform:translateX(-50%);border:2px solid var(--acc)}
 .prog .mk.c{border-radius:3px;width:10px;height:13px}
 .prog .lb{position:absolute;top:22px;font:600 10px Inter;color:#3a3a2a;transform:translateX(-50%)}
-.ctl{display:grid;grid-template-columns:48px minmax(0,1fr) 48px auto;gap:6px}
-.ctl button{min-height:44px;border-radius:999px;font:700 14px Inter;background:var(--ink);color:#fff;padding:0 12px}
+.ctl{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto auto;gap:5px}
+.ctl .sm.spd{background:var(--ink);color:var(--acc)}
+.ctl button{min-height:44px;border-radius:999px;font:700 14px Inter;background:var(--ink);color:#fff;padding:0 10px}
 .ctl .sm{background:rgba(0,0,0,.1);color:var(--ink);font-weight:800}
 .ctl .main{background:var(--ink);color:var(--acc)}
 .endb{display:block;width:100%;margin-top:8px;min-height:42px;border-radius:999px;background:rgba(0,0,0,.08);font:700 14px Inter}
@@ -345,7 +346,7 @@ function flash(t){const f=$('#flash');f.innerHTML=t;f.classList.add('on');clearT
 const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(_){}};
 
 /* ---------- chrono ---------- */
-const secs=c=>c.acc+(c.run?(Date.now()-c.run)/1000:0);
+const secs=c=>c.acc+(c.run?(Date.now()-c.run)/1000*(c.sp||1):0);
 const matchSec=m=>{const c=m.clock;return c.ph==='2'?2400+secs(c):c.ph==='ht'?2400:c.ph==='end'?4800:c.ph==='1'?secs(c):0};
 const live=m=>{const c=m.clock;if(c.ph!=='1'&&c.ph!=='2')return null;return{half:c.ph,min:Math.floor(matchSec(m)/60)+1}};
 const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
@@ -355,6 +356,7 @@ function clockDo(m,a){const c=m.clock,now=Date.now();
  else if(a==='ht'){c.ph='ht';c.acc=0;c.run=null}
  else if(a==='to40'){c.ph='2';c.acc=0;c.run=null;flash('Mi-temps : le chrono repart de <b>40:00</b>')}
  else if(a==='end'){c.ph='end';c.acc=0;c.run=null}
+ else if(a==='sp'){c.acc=secs(c);if(c.run)c.run=now;c.sp=c.sp===1.5?2:c.sp===2?1:1.5}
  else if(a==='m1'||a==='p1'){c.acc=Math.max(0,secs(c)+(a==='p1'?60:-60));if(c.run)c.run=now}
  save();renderHero();}
 
@@ -380,7 +382,7 @@ function renderHero(){
  if(c.ph==='pre')ctl=`<div class="ctl" style="grid-template-columns:1fr"><button class="main" data-ck="go">▶ Coup d'envoi</button></div>`;
  else if(c.ph==='ht')ctl=`<div class="ctl" style="grid-template-columns:1fr"><button class="main" data-ck="go">▶ Lancer la 2e mi-temps</button></div>`;
  else if(c.ph==='end')ctl=`<div class="ctl" style="grid-template-columns:1fr"><button class="main" data-go="bilan">Voir le bilan →</button></div>`;
- else ctl=`<div class="ctl"><button class="sm" data-ck="m1" aria-label="Retirer une minute">−1'</button>${c.run?'<button data-ck="pause">❚❚ Pause</button>':'<button class="main" data-ck="go">▶ Reprendre</button>'}<button class="sm" data-ck="p1" aria-label="Ajouter une minute">+1'</button>${c.ph==='1'?'<button class="sm" data-ck="to40" aria-label="Revenir à la mi-temps">↺ 40\'</button>':'<button class="sm" data-ck="end">Fin</button>'}</div>`;
+ else ctl=`<div class="ctl"><button class="sm" data-ck="m1" aria-label="Retirer une minute">−1'</button>${c.run?'<button data-ck="pause">❚❚ Pause</button>':'<button class="main" data-ck="go">▶ Reprendre</button>'}<button class="sm" data-ck="p1" aria-label="Ajouter une minute">+1'</button>${c.ph==='1'?'<button class="sm" data-ck="to40" aria-label="Revenir à la mi-temps">↺ 40\'</button>':'<button class="sm" data-ck="end">Fin</button>'}<button class="sm${(c.sp||1)>1?' spd':''}" data-ck="sp" aria-label="Vitesse du chrono">×${String(c.sp||1).replace('.',',')}</button></div>`;
  $('#hero').innerHTML=`<div class="hrow"><span class="pill${liveOn?'':' off'}"><i></i>${liveOn?'En direct':st}</span><span class="hcomp">${esc([m.comp,m.journee].filter(Boolean).join(' · '))}</span></div>
  ${scoreBlock(m,s)}
  <div class="clock" id="clk">${c.ph==='pre'?'00:00':c.ph==='end'?'Fin':fmt(sec)}<small>${st}${c.ph==='1'||c.ph==='2'?' · '+(Math.floor(sec/60)+1)+'e minute':''}</small></div>
@@ -400,8 +402,7 @@ function renderInfos(){const m=M();$$('[data-f]').forEach(i=>{if(document.active
  const a=anaFix(m),LT={M:a.mine,O:a.mine==='D'?'E':'D'};
  $('#hsel').innerHTML=[['D','À domicile'],['E',"À l'extérieur"]].map(([x,l])=>`<button data-mside="${x}" class="${a.mine===x?'on':''}">${l}</button>`).join('');
  for(const k of['M','O']){const i=$('#f'+k),t=LT[k];if(document.activeElement!==i)i.value=t==='D'?m.home:m.away;
-  $('#sw'+k).innerHTML=PAL.map(c=>`<button data-col="${t}" data-c="${c}" style="background:${c}" class="${m.col[t]===c?'on':''}" aria-label="${PALN[c]}"></button>`).join('');
-  $('#sw2'+k).innerHTML=`<button class="no${m.col2[t]?'':' on'}" data-col2="${t}" data-c="">Aucune</button>`+PAL.map(c=>`<button data-col2="${t}" data-c="${c}" style="background:${c}" class="${m.col2[t]===c?'on':''}" aria-label="${PALN[c]}"></button>`).join('')}
+  $('#sw'+k).innerHTML=PAL.map(c=>{const n=m.col[t]===c?1:m.col2[t]===c?2:0;return`<button data-col="${t}" data-c="${c}" style="background:${c};color:${fg(c)};font:800 12px Inter" class="${n?'on':''}" aria-label="${PALN[c]}${n?' (couleur '+n+')':''}">${m.col2[t]&&n?n:''}</button>`}).join('')}
  $('#jrBox').innerHTML=Array.from({length:22},(_,i)=>`<button data-jr="J${i+1}" class="${m.journee==='J'+(i+1)?'on':''}">${i+1}</button>`).join('')}
 function opTxt(m,o){
  if(o.k==='st')return`${o.d>0?'+1':'−1'} ${LBL[o.s]} · ${esc(tn(m,o.t))} · ${o.h==='1'?'1re':'2e'} MT`;
@@ -624,7 +625,7 @@ document.addEventListener('click',e=>{
  if(b.id==='sAll')return sendMatches(db.matches,'rugby_tous_les_matchs');
  if(!m)return;
  if(b.closest('#anaBox')&&anaClick(b,m))return;
- if(b.dataset.col){m.col[b.dataset.col]=b.dataset.c;save();return renderInfos()}
+ if(b.dataset.col){const t=b.dataset.col,c=b.dataset.c;if(m.col[t]===c){if(m.col2[t]){m.col[t]=m.col2[t];m.col2[t]=''}}else if(m.col2[t]===c)m.col2[t]='';else if(!(m.colPick||{})[t])m.col[t]=c;else if(!m.col2[t])m.col2[t]=c;else{m.col[t]=m.col2[t];m.col2[t]=c}m.colPick={...(m.colPick||{}),[t]:true};save();return renderInfos()}
  if(b.dataset.mside){if(anaFix(m).mine!==b.dataset.mside)swapSides(m);return renderInfos()}
  if(b.dataset.col2){m.col2[b.dataset.col2]=b.dataset.c;save();return renderInfos()}
  if(b.dataset.jr){m.journee=m.journee===b.dataset.jr?'':b.dataset.jr;save();return renderInfos()}
