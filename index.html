@@ -418,7 +418,7 @@ function renderDirect(){
  <div class="colh"><span></span>${['D','E'].map(t=>`<span><i style="background:${tdot(m,t)}"></i>${esc(tn(m,t))}</span>`).join('')}</div>
  ${c.items.map(([k,l])=>`<div class="st"><span class="name">${l}</span>${['D','E'].map(t=>{const a=sv(m,'1',t,k),b=sv(m,'2',t,k);return`<div class="ctr" style="--c:${tc(m,t)};--f:${fg(tc(m,t))}"><button class="mi" data-s="${k}" data-t="${t}" data-d="-1" aria-label="${l} ${esc(tn(m,t))} moins">−</button><output><b>${a+b}</b><small>${a} · ${b}</small></output><button class="pl" data-s="${k}" data-t="${t}" data-d="1" aria-label="${l} ${esc(tn(m,t))} plus">+</button></div>`}).join('')}</div>`).join('')}</div>`).join('');
 }
-function evRow(m,e){return`<div class="ev"><span class="m">${e.min}'</span><span><span class="t"><i style="background:${tdot(m,e.team)}"></i>${esc(tn(m,e.team))}</span><span class="a">${ACT[e.type][0]}</span></span>${e.num?`<span class="n">n°${esc(e.num)}</span>`:'<span></span>'}<button class="ic" data-ev="${esc(e.id)}" aria-label="Modifier"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="ic x" data-del="${esc(e.id)}" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`}
+function evRow(m,e){return`<div class="ev"><span class="m">${e.min}'</span><span><span class="t"><i style="background:${tdot(m,e.team)}"></i>${esc(tn(m,e.team))}</span><span class="a">${ACT[e.type][0]}</span>${e.note?`<span class="a" style="font-style:italic;color:var(--tx);opacity:.8">« ${esc(e.note)} »</span>`:''}</span>${e.num?`<span class="n">n°${esc(e.num)}</span>`:'<span></span>'}<button class="ic" data-ev="${esc(e.id)}" aria-label="Modifier"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="ic x" data-del="${esc(e.id)}" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`}
 function renderStats(){
  const m=M();
  const ev=[...m.events].sort((a,b)=>b.half-a.half||b.min-a.min||b.at-a.at);
@@ -450,6 +450,7 @@ function drawStep(){
  else if(s.k==='min'){if(d.min==null)d.min=m.lastMin[d.half]??(d.half==='2'?41:1);h=`<p class="q">À quelle minute ?</p><div class="mn"><button data-x="m-">−</button><input id="fMin" type="number" inputmode="numeric" value="${d.min}" aria-label="Minute"><button data-x="m+">+</button></div><button class="btn" id="okM">Valider</button>`}
  else if(s.k==='num'){const t=d.teams[F.j];h=`<p class="q">Numéro du joueur · <b style="color:${tc(m,t)}">${esc(tn(m,t))}</b></p>${pad(d.nums[t])}<button class="btn ghost" data-v="" style="margin-top:10px">Sans numéro</button>`}
  else if(s.k==='res')h=`<p class="q">${s.q}</p><div class="ch"><button data-v="ok" class="ok">Réussie ✓</button><button data-v="ko" class="ko">Ratée ✗</button></div>${s.skip?`<button class="btn ghost" data-v="skip" style="margin-top:10px">${s.skip}</button>`:''}`;
+ else if(s.k==='note')h=`<p class="q">Comment l'essai a-t-il été marqué ? (facultatif)</p><textarea id="fNote" rows="4" placeholder="Ex. ballon porté après touche à 5 m, 3e temps de jeu, relance du fond…">${esc(d.note||'')}</textarea><div class="row2" style="margin-top:10px"><button class="btn ghost" id="skN">Passer</button><button class="btn" id="okN">Valider</button></div>`;
  $('#shB').innerHTML=h;
 }
 function next(){F.i++;F.j=0;drawStep()}
@@ -464,12 +465,13 @@ $('#shB').addEventListener('click',e=>{
  else if(s.k==='min'){const i=$('#fMin');d.min=Math.max(0,parseInt(i.value)||0);if(b.dataset.x==='m-'){d.min=Math.max(0,d.min-1);i.value=d.min}else if(b.dataset.x==='m+'){d.min++;i.value=d.min}else if(b.id==='okM'){M().lastMin[d.half]=d.min;next()}}
  else if(s.k==='num'&&('n' in b.dataset||'v' in b.dataset)){d.nums[d.teams[F.j]]=b.dataset.n||'';if(F.j<d.teams.length-1){F.j++;drawStep()}else next()}
  else if(s.k==='res'&&b.dataset.v){d.res=b.dataset.v;next()}
+ else if(s.k==='note'&&(b.id==='okN'||b.id==='skN')){d.note=b.id==='okN'?$('#fNote').value.trim():'';next()}
 });
 $('#shB').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fMin'){e.preventDefault();$('#okM').click()}});
 
 function addEv(m,d,type,team){const e={id:uid(),half:d.half,min:d.min,team,type,num:d.nums[team]||'',at:Date.now()};m.events.push(e);return e}
 const FLOWS={
- essai:()=>flow('Essai',[{k:'team'},{k:'half'},{k:'min'},{k:'num'},{k:'res',q:'Et la transformation ?',skip:'Pas de transformation'}],d=>{const m=M(),t=d.teams[0],evs=[addEv(m,d,'essai',t)];if(d.res!=='skip'){const tr=addEv(m,{...d,nums:{}},d.res==='ok'?'transfo_ok':'transfo_ko',t);tr.of=evs[0].id;evs.push(tr)}lastOp={k:'ev',evs};return'<b>Essai</b> '+esc(tn(m,t))+(d.res==='ok'?' + transfo ✓':d.res==='ko'?' + transfo ✗':'')}),
+ essai:()=>flow('Essai',[{k:'team'},{k:'half'},{k:'min'},{k:'num'},{k:'res',q:'Et la transformation ?',skip:'Pas de transformation'},{k:'note'}],d=>{const m=M(),t=d.teams[0],evs=[addEv(m,d,'essai',t)];if(d.note)evs[0].note=d.note;if(d.res!=='skip'){const tr=addEv(m,{...d,nums:{}},d.res==='ok'?'transfo_ok':'transfo_ko',t);tr.of=evs[0].id;evs.push(tr)}lastOp={k:'ev',evs};return'<b>Essai</b> '+esc(tn(m,t))+(d.res==='ok'?' + transfo ✓':d.res==='ko'?' + transfo ✗':'')}),
  pen:()=>flow('Pénalité',[{k:'team'},{k:'half'},{k:'min'},{k:'res',q:'Pénalité réussie ou ratée ?'}],d=>{const m=M(),t=d.teams[0];lastOp={k:'ev',evs:[addEv(m,d,d.res==='ok'?'pen_ok':'pen_ko',t)]};return'<b>Pénalité</b> '+esc(tn(m,t))+(d.res==='ok'?' ✓':' ✗')}),
 };
 for(const c of['J','B','R'])FLOWS['carton_'+c]=()=>flow(ACT['carton_'+c][0],[{k:'teams'},{k:'half'},{k:'min'},{k:'num'}],d=>{const m=M();lastOp={k:'ev',evs:d.teams.map(t=>addEv(m,d,'carton_'+c,t))};return'<b>'+ACT['carton_'+c][0]+'</b> · '+d.teams.map(t=>esc(tn(m,t))).join(' + ')});
@@ -487,10 +489,11 @@ function editEv(id){
  $('#shB').innerHTML=`<p class="q">Minute</p><div class="mn"><button data-x="m-">−</button><input id="eMin" type="number" inputmode="numeric" value="${ev.min}" aria-label="Minute"><button data-x="m+">+</button></div>
  <div class="ch" style="margin-bottom:10px">${['D','E'].map(t=>`<button data-t="${t}" style="${tbtn(m,t)};min-height:58px" class="${ev.team===t?'':'off'}">${esc(tn(m,t))}</button>`).join('')}</div>
  <div class="ch" style="margin-bottom:12px"><button data-x="h1" style="background:var(--ink);min-height:58px" class="${ev.half==='1'?'':'off'}">1re MT</button><button data-x="h2" style="background:var(--ink);min-height:58px" class="${ev.half==='2'?'':'off'}">2e MT</button></div>
+ ${ev.type==='essai'?`<p class="q">Description de l'essai</p><textarea id="eNote" rows="3" style="margin-bottom:12px" placeholder="Comment l'essai a été marqué…">${esc(ev.note||'')}</textarea>`:''}
  ${/^(transfo|pen)_/.test(ev.type)?`<div class="ch" style="margin-bottom:12px"><button data-x="ok1" class="ok ${ev.type.endsWith('_ok')?'':'off'}" style="min-height:58px">Réussie ✓</button><button data-x="ko1" class="ko ${ev.type.endsWith('_ko')?'':'off'}" style="min-height:58px">Ratée ✗</button></div>`:''}
  ${NUMQ.includes(ev.type)?'<p class="q">Numéro du joueur</p>'+pad(ev.num)+'<button class="btn ghost" data-x="nonum" style="margin-top:8px">Sans numéro</button>':''}
  <div class="row2" style="margin-top:14px"><button class="btn ghost" data-x="del">Supprimer</button><button class="btn" data-x="ok">Valider</button></div>`;
- $('#eMin').onchange=e=>{ev.min=Math.max(0,parseInt(e.target.value)||0);save()}};
+ $('#eMin').onchange=e=>{ev.min=Math.max(0,parseInt(e.target.value)||0);save()};const nt=$('#eNote');if(nt)nt.oninput=()=>{ev.note=nt.value;save()}};
  draw();
  $('#shB').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset.x;
   if(b.dataset.t)ev.team=b.dataset.t;else if(b.dataset.n)ev.num=b.dataset.n;
@@ -662,7 +665,7 @@ document.addEventListener('click',e=>{
 function copyTxt(t,ok){try{navigator.clipboard.writeText(t).then(()=>flash(ok),()=>flash('Copie impossible'))}catch(_){flash('Copie impossible')}}
 function bilanTxt(m){
  const s=score(m),L=[`${tn(m,'D')} ${s.D} – ${s.E} ${tn(m,'E')}`,[m.date,m.comp,m.journee].filter(Boolean).join(' · '),m.source?'Source : '+m.source:'',m.by?'Stats : '+m.by:'',''];
- for(const h of['1','2']){L.push(HL[h].toUpperCase());for(const e of m.events.filter(z=>z.half===h).sort((a,b)=>a.min-b.min))L.push(`${e.min}' ${tn(m,e.team)} ${ACT[e.type][0]}${e.num?' N°'+e.num:''}`);
+ for(const h of['1','2']){L.push(HL[h].toUpperCase());for(const e of m.events.filter(z=>z.half===h).sort((a,b)=>a.min-b.min))L.push(`${e.min}' ${tn(m,e.team)} ${ACT[e.type][0]}${e.num?' N°'+e.num:''}${e.note?' — '+e.note:''}`);
   for(const c of CATS)for(const[k,l]of c.items)L.push(`${c.t} – ${l} : ${tn(m,'D')} ${sv(m,h,'D',k)} / ${tn(m,'E')} ${sv(m,h,'E',k)}`);L.push('')}
  return L.join('\n');
 }
@@ -676,7 +679,7 @@ function dataFor(ms){
    return{id:m.id,date:m.date,competition:m.comp,journee:m.journee,source_video:m.source||'',saisi_par:m.by||'',equipes:{domicile:tn(m,'D'),exterieur:tn(m,'E')},
     score:{final:sc(),mi_temps_1:sc('1'),mi_temps_2:sc('2')},
     totaux:{domicile:tot('D'),exterieur:tot('E')},
-    actions:[...m.events].filter(e=>EVK.includes(e.type)).sort((a,b)=>a.half-b.half||a.min-b.min).map(e=>({mi_temps:+e.half,minute:e.min,equipe:tn(m,e.team),cote:cote(e.team),action:e.type,libelle:ACT[e.type][0],points:ACT[e.type][1],numero_joueur:e.num?+e.num:null})),
+    actions:[...m.events].filter(e=>EVK.includes(e.type)).sort((a,b)=>a.half-b.half||a.min-b.min).map(e=>({mi_temps:+e.half,minute:e.min,equipe:tn(m,e.team),cote:cote(e.team),action:e.type,libelle:ACT[e.type][0],points:ACT[e.type][1],numero_joueur:e.num?+e.num:null,description:e.note||''})),
     analyse:(()=>{const a=anaFix(m),side=x=>x==='D'?'domicile':'exterieur',ev=t=>{const o={};for(const c of ANA)for(const it of c.items){const k=it[0],r=a.r[t][k];const v={categorie:c.t,critere:it[1],evaluation:r==='+'?'point fort':r==='='?'niveau correct':r==='−'?'point faible':null};if(it[2]==='m'){v.reussis=a.c[t][k+'_ok']||0;v.rates=a.c[t][k+'_ko']||0}if(it[2]==='m1')v.nombre=a.c[t][k]||0;o[k]=v}return o};
      return{mon_equipe:tn(m,a.mine),cote_mon_equipe:side(a.mine),objectif:a.obj||'',objectif_respecte:a.objOk??null,ressenti:[...a.feel,...(a.feelFree?[a.feelFree]:[])],evaluation_mon_equipe:ev(a.mine),evaluation_adversaire:ev(a.mine==='D'?'E':'D'),a_conserver:a.keep.filter(Boolean),a_changer:a.change.filter(Boolean),a_arreter:a.stop.filter(Boolean),notes_match_retour:a.notes||''}})(),
     stats_minute_par_minute:(m.slog||[]).slice().sort((a,b)=>a.h-b.h||(a.min??999)-(b.min??999)||a.at-b.at).map(x=>({mi_temps:+x.h,minute:x.min,equipe:tn(m,x.t),cote:cote(x.t),categorie:(CATS.find(c=>c.items.some(i=>i[0]===x.k))||{}).t,statistique:LBL[x.k],heure_saisie:new Date(x.at).toTimeString().slice(0,8)})),
