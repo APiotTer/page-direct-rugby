@@ -49,6 +49,10 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sof
 .sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .sw button{width:34px;height:34px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
 .sw button.on{box-shadow:0 0 0 3px var(--ink)}
+.sw .no{background:var(--soft)!important;font:700 11px Inter;color:var(--mute);width:auto;padding:0 10px;border-radius:999px}
+.jr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.jr button{height:42px;border-radius:12px;background:var(--soft);font:800 15px "Inter Tight"}
+.jr button.on{background:var(--ink);color:var(--acc)}
 </style>
 <main class="wrap">
 <section class="view" id="v-matchs">
@@ -71,14 +75,14 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sof
  <p class="lead">Les noms et couleurs servent partout dans l'appli.</p>
  <div class="card">
   <label class="lbl" for="fD" style="margin-top:0">Équipe à domicile</label><input id="fD" data-f="home" placeholder="Domicile">
-  <div class="sw" id="swD"></div>
+  <div class="sw" id="swD"></div><span class="lbl">2e couleur (facultatif)</span><div class="sw" id="sw2D"></div>
   <label class="lbl" for="fE">Équipe à l'extérieur</label><input id="fE" data-f="away" placeholder="Extérieur">
-  <div class="sw" id="swE"></div>
+  <div class="sw" id="swE"></div><span class="lbl">2e couleur (facultatif)</span><div class="sw" id="sw2E"></div>
  </div>
  <div class="card">
   <label class="lbl" for="fDate" style="margin-top:0">Date</label><input type="date" id="fDate" data-f="date">
   <label class="lbl" for="fComp">Compétition</label><input id="fComp" data-f="comp" placeholder="Ex. Fédérale 1 · Poule 2">
-  <label class="lbl" for="fJ">Journée / tour</label><input id="fJ" data-f="journee" placeholder="Ex. J12">
+  <span class="lbl">Journée</span><div class="jr" id="jrBox"></div>
   <label class="lbl" for="fBy">Stats prises par</label><input id="fBy" data-f="by" placeholder="Ton nom (envoyé avec le match)">
  </div>
  <button class="btn acc" data-go="direct">Aller au direct</button>
@@ -95,7 +99,7 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sof
 .sc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;margin:8px 0 2px}
 .hero .sc .n{font-size:42px}.hero .sc .tm{font-size:14px}
 .sc .tm{font:800 15px/1.15 "Inter Tight";text-align:center;overflow-wrap:anywhere}
-.sc .tm i{display:block;width:10px;height:10px;border-radius:50%;margin:0 auto 5px}
+.sc .tm i{display:block;width:12px;height:12px;border-radius:50%;margin:0 auto 5px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .sc .n{font:900 60px/1 "Inter Tight";letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .clock{display:flex;justify-content:center;align-items:baseline;gap:8px;font:800 22px/1 "Inter Tight";letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:4px 0 4px}
 .clock small{font:600 12px Inter;letter-spacing:0;color:#3a3a2a}
@@ -135,7 +139,7 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sof
 .ctr{display:grid;grid-template-columns:38px minmax(0,1fr) 46px;align-items:center;background:var(--soft);border-radius:999px;padding:3px}
 .ctr button{height:40px;border-radius:999px;font:800 22px "Inter Tight"}
 .ctr .mi{color:var(--mute)}
-.ctr .pl{background:var(--c);color:#fff}
+.ctr .pl{background:var(--c);color:var(--f,#fff);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .ctr output{text-align:center;line-height:1}
 .ctr output b{font:900 21px "Inter Tight";display:block}
 .ctr output small{font-size:10px;color:var(--mute)}
@@ -174,8 +178,8 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sof
 .gb{display:flex;justify-content:space-between;align-items:center;width:100%;margin:14px 0 8px;padding:14px 18px;border-radius:999px;background:var(--card);font:800 18px "Inter Tight"}
 .gb i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}
 .gb span{display:flex;align-items:center}
-.gb::after{content:"Graphique";font:700 12px Inter;background:var(--acc);border-radius:999px;padding:6px 11px}
-.gb.open{background:var(--ink);color:#fff}.gb.open::after{content:"Tableau";background:#fff;color:var(--ink)}
+.gb{min-height:64px}.gb::after{content:"Ouvrir";font:700 12px Inter;background:var(--acc);border-radius:999px;padding:6px 11px}
+.gb.open{background:var(--ink);color:#fff}.gb.open::after{content:"Fermer";background:#fff;color:var(--ink)}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
 .tbl th,.tbl td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line)}
 .tbl td:first-child,.tbl th:first-child{text-align:left;padding-left:12px}
@@ -205,11 +209,11 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sof
 .seg button.on{background:var(--ink);color:var(--acc)}
 .tg{display:flex;flex-wrap:wrap;gap:6px}
 .tg button{padding:9px 13px;border-radius:999px;background:var(--soft);font:700 13px Inter;border:2px solid transparent}
-.tg.pos button.on{background:#dcfce7;border-color:#16a34a;color:#14532d}
-.tg.neg button.on{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+.tg.pos button{background:#e7f8ec;color:#166534}.tg.pos button.on{background:#16a34a;color:#fff}
+.tg.neg button{background:#fdecec;color:#991b1b}.tg.neg button.on{background:#dc2626;color:#fff}
 .ok2 button.on{background:var(--ink);color:var(--acc)}
 .asec{background:var(--card);border-radius:22px;padding:14px 14px 4px;margin-bottom:12px}
-.asec h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font:800 19px "Inter Tight"}
+.asec h3{margin:-14px -14px 4px;padding:13px 16px;border-radius:22px 22px 0 0;color:#fff;font:800 19px "Inter Tight"}
 .asec h3 i{width:10px;height:10px;border-radius:50%}
 .ar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .ar .l{font-weight:600;font-size:15px}
@@ -217,17 +221,18 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sof
 .ar .k span{background:var(--soft);border-radius:999px;padding:4px 10px}
 .ar .k .ms{display:inline-flex;align-items:center;gap:2px;padding:2px}
 .ar .k .ms button{width:30px;height:30px;border-radius:50%;font:800 17px Inter;color:var(--ink)}
-.rt{grid-column:2;grid-row:1/3;display:flex;gap:6px}
-.rt button{width:40px;height:40px;border-radius:50%;font:900 18px "Inter Tight";background:var(--soft);color:var(--mute)}
-.rt button.p.on{background:#16a34a;color:#fff}.rt button.e.on{background:#f59e0b;color:#fff}.rt button.n.on{background:#dc2626;color:#fff}
+.rt{display:flex;gap:6px}
+.rt button{width:42px;height:42px;border-radius:50%;font:900 19px "Inter Tight"}
+.rt .p{background:#dcfce7;color:#16a34a}.rt .e{background:#ffedd5;color:#ea580c}.rt .n{background:#fee2e2;color:#dc2626}
+.rt button.p.on{background:#16a34a;color:#fff}.rt button.e.on{background:#ea580c;color:#fff}.rt button.n.on{background:#dc2626;color:#fff}
 .kcs{display:grid;gap:8px}
 .kc{border-radius:18px;padding:12px}
 .kc b{display:block;font:800 13px Inter;text-transform:uppercase;margin-bottom:6px}
-.kc input{background:rgba(255,255,255,.7);border:0;margin-bottom:6px;padding:11px 12px}
+.kc textarea{background:rgba(255,255,255,.7);border:0;margin-bottom:6px;padding:11px 12px}
 </style>
 <section class="view" id="v-ana">
  <h1 class="ttl">Analyse.</h1>
- <p class="lead">Comme la page Analyse du carnet. Les chiffres du direct sont repris automatiquement.</p>
+ <p class="lead">Comme la page Analyse du carnet : évalue ton équipe et l'adversaire.</p>
  <div id="anaBox"></div>
 </section>
 
@@ -236,7 +241,6 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sof
  <button class="btn acc" id="sOne">Envoyer le match</button>
  <div class="row2" style="margin:8px 0 6px"><button class="btn ghost" id="jOne">Fichier Claude</button><button class="btn ghost" id="xOne">Excel</button></div>
  <div id="recap"></div>
- <button class="btn ghost" id="copyB" style="margin-top:14px">Copier le résumé (texte)</button>
 </section>
 </main>
 
@@ -296,7 +300,8 @@ const LBL={};for(const c of CATS)for(const[k,l]of c.items)LBL[k]=l;
 const ACT={essai:['Essai',5],transfo_ok:['Transfo réussie',2],transfo_ko:['Transfo ratée',0],pen_ok:['Pénalité réussie',3],pen_ko:['Pénalité ratée',0],carton_J:['Carton jaune',0],carton_B:['Carton blanc',0],carton_R:['Carton rouge',0],drop:['Drop',3],gratt:['Grattage',0]};
 const EVK=['essai','transfo_ok','transfo_ko','pen_ok','pen_ko','carton_J','carton_B','carton_R'];
 const NUMQ=['essai','carton_J','carton_B','carton_R'];
-const PAL=['#1d4ed8','#0c0c0c','#dc2626','#f97316','#16a34a','#7c3aed','#0891b2','#db2777','#a16207','#64748b'];
+const PAL=['#1d4ed8','#f3efe6','#dc2626','#facc15','#0c0c0c','#16a34a','#8a8f98','#ec4899'];
+const PALN={'#1d4ed8':'Bleu','#f3efe6':'Blanc','#dc2626':'Rouge','#facc15':'Jaune','#0c0c0c':'Noir','#16a34a':'Vert','#8a8f98':'Gris','#ec4899':'Rose'};
 const HL={'1':'1re mi-temps','2':'2e mi-temps'};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -304,7 +309,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const blankStats=()=>({'1':{D:{},E:{}},'2':{D:{},E:{}}});
 const sv=(m,h,t,k)=>(m.stats[h][t][k]||0);
-const fix=m=>{m.lastMin=m.lastMin||{};m.clock=m.clock||{ph:'pre',acc:0,run:null};m.col=m.col||{D:PAL[0],E:PAL[3]};return m};
+const fix=m=>{m.lastMin=m.lastMin||{};m.clock=m.clock||{ph:'pre',acc:0,run:null};m.col=m.col||{D:PAL[0],E:PAL[2]};m.col2=m.col2||{D:'',E:''};return m};
 
 let db={matches:[],cur:null,view:'matchs'};
 try{const r=localStorage.getItem(KEY);if(r)db=Object.assign(db,JSON.parse(r))}catch(e){}
@@ -315,6 +320,9 @@ const M=()=>db.matches.find(m=>m.id===db.cur);
 let lastOp=null;
 const tn=(m,t)=>t==='D'?(m.home||'Domicile'):(m.away||'Extérieur');
 const tc=(m,t)=>m.col[t];
+const fg=c=>{const h=c.replace('#','');const[r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255);return .2126*r+.7152*g+.0722*b>.55?'#0c0c0c':'#fff'};
+const tdot=(m,t)=>m.col2[t]?`linear-gradient(90deg,${m.col[t]} 50%,${m.col2[t]} 50%)`:m.col[t];
+const tbtn=(m,t)=>`background:${m.col2[t]?`linear-gradient(135deg,${m.col[t]} 68%,${m.col2[t]} 68%)`:m.col[t]};color:${fg(m.col[t])}`;
 function score(m,h){const s={D:0,E:0};for(const e of m.events)if(!h||e.half===h)s[e.team]+=ACT[e.type][1];for(const hh of h?[h]:['1','2'])for(const t of['D','E'])s[t]+=3*sv(m,hh,t,'drop');return s}
 function flash(t){const f=$('#flash');f.innerHTML=t;f.classList.add('on');clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove('on'),1300)}
 const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(_){}};
@@ -344,7 +352,7 @@ function go(v){
  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
  render();window.scrollTo(0,0);
 }
-function scoreBlock(m,s){return`<div class="sc"><div class="tm"><i style="background:${tc(m,'D')}"></i>${esc(tn(m,'D'))}</div><div class="n">${s.D} – ${s.E}</div><div class="tm"><i style="background:${tc(m,'E')}"></i>${esc(tn(m,'E'))}</div></div>`}
+function scoreBlock(m,s){return`<div class="sc"><div class="tm"><i style="background:${tdot(m,'D')}"></i>${esc(tn(m,'D'))}</div><div class="n">${s.D} – ${s.E}</div><div class="tm"><i style="background:${tdot(m,'E')}"></i>${esc(tn(m,'E'))}</div></div>`}
 function renderHero(){
  const m=M();if(!m||db.view!=='direct')return;const c=m.clock,s=score(m),sec=matchSec(m);
  const st={pre:'Avant-match',ht:'Mi-temps',end:'Terminé','1':'1re mi-temps','2':'2e mi-temps'}[c.ph];
@@ -371,7 +379,9 @@ function renderMatchs(){
  l.innerHTML=db.matches.map(m=>{const s=score(m);return`<button class="mitem${m.id===db.cur?' cur':''}" data-id="${esc(m.id)}"><span><b>${esc(tn(m,'D'))} – ${esc(tn(m,'E'))}</b><small>${esc(m.date?m.date.split('-').reverse().join('/'):'')}${m.comp?' · '+esc(m.comp):''}${m.journee?' · '+esc(m.journee):''}</small></span><span class="s">${s.D}–${s.E}</span></button>`}).join('');
 }
 function renderInfos(){const m=M();$$('[data-f]').forEach(i=>{if(document.activeElement!==i)i.value=m[i.dataset.f]||''});
- for(const t of['D','E'])$('#sw'+t).innerHTML=PAL.map(c=>`<button data-col="${t}" data-c="${c}" style="background:${c}" class="${m.col[t]===c?'on':''}" aria-label="Couleur ${c}"></button>`).join('')}
+ for(const t of['D','E']){$('#sw'+t).innerHTML=PAL.map(c=>`<button data-col="${t}" data-c="${c}" style="background:${c}" class="${m.col[t]===c?'on':''}" aria-label="${PALN[c]}"></button>`).join('');
+  $('#sw2'+t).innerHTML=`<button class="no${m.col2[t]?'':' on'}" data-col2="${t}" data-c="">Aucune</button>`+PAL.map(c=>`<button data-col2="${t}" data-c="${c}" style="background:${c}" class="${m.col2[t]===c?'on':''}" aria-label="${PALN[c]}"></button>`).join('')}
+ $('#jrBox').innerHTML=Array.from({length:22},(_,i)=>`<button data-jr="J${i+1}" class="${m.journee==='J'+(i+1)?'on':''}">${i+1}</button>`).join('')}
 function opTxt(m,o){
  if(o.k==='st')return`${o.d>0?'+1':'−1'} ${LBL[o.s]} · ${esc(tn(m,o.t))} · ${o.h==='1'?'1re':'2e'} MT`;
  return o.evs.map(e=>`${e.min}' ${esc(tn(m,e.team))} · ${ACT[e.type][0]}${e.num?' n°'+esc(e.num):''}`).join(' / ');
@@ -380,10 +390,10 @@ function renderDirect(){
  const m=M();renderHero();
  
  $('#statsBox').innerHTML=CATS.map(c=>`<div class="cat"><h3><i style="background:${c.c}"></i>${c.t}</h3>
- <div class="colh"><span></span>${['D','E'].map(t=>`<span><i style="background:${tc(m,t)}"></i>${esc(tn(m,t))}</span>`).join('')}</div>
- ${c.items.map(([k,l])=>`<div class="st"><span class="name">${l}</span>${['D','E'].map(t=>{const a=sv(m,'1',t,k),b=sv(m,'2',t,k);return`<div class="ctr" style="--c:${tc(m,t)}"><button class="mi" data-s="${k}" data-t="${t}" data-d="-1" aria-label="${l} ${esc(tn(m,t))} moins">−</button><output><b>${a+b}</b><small>${a} · ${b}</small></output><button class="pl" data-s="${k}" data-t="${t}" data-d="1" aria-label="${l} ${esc(tn(m,t))} plus">+</button></div>`}).join('')}</div>`).join('')}</div>`).join('');
+ <div class="colh"><span></span>${['D','E'].map(t=>`<span><i style="background:${tdot(m,t)}"></i>${esc(tn(m,t))}</span>`).join('')}</div>
+ ${c.items.map(([k,l])=>`<div class="st"><span class="name">${l}</span>${['D','E'].map(t=>{const a=sv(m,'1',t,k),b=sv(m,'2',t,k);return`<div class="ctr" style="--c:${tc(m,t)};--f:${fg(tc(m,t))}"><button class="mi" data-s="${k}" data-t="${t}" data-d="-1" aria-label="${l} ${esc(tn(m,t))} moins">−</button><output><b>${a+b}</b><small>${a} · ${b}</small></output><button class="pl" data-s="${k}" data-t="${t}" data-d="1" aria-label="${l} ${esc(tn(m,t))} plus">+</button></div>`}).join('')}</div>`).join('')}</div>`).join('');
 }
-function evRow(m,e){return`<div class="ev"><span class="m">${e.min}'</span><span><span class="t"><i style="background:${tc(m,e.team)}"></i>${esc(tn(m,e.team))}</span><span class="a">${ACT[e.type][0]}</span></span>${e.num?`<span class="n">n°${esc(e.num)}</span>`:'<span></span>'}<button class="ic" data-ev="${esc(e.id)}" aria-label="Modifier"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="ic x" data-del="${esc(e.id)}" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`}
+function evRow(m,e){return`<div class="ev"><span class="m">${e.min}'</span><span><span class="t"><i style="background:${tdot(m,e.team)}"></i>${esc(tn(m,e.team))}</span><span class="a">${ACT[e.type][0]}</span></span>${e.num?`<span class="n">n°${esc(e.num)}</span>`:'<span></span>'}<button class="ic" data-ev="${esc(e.id)}" aria-label="Modifier"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="ic x" data-del="${esc(e.id)}" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`}
 function renderStats(){
  const m=M();
  $('#chrono').innerHTML=['1','2'].map(h=>{const ev=m.events.filter(e=>e.half===h).sort((a,b)=>a.min-b.min||a.at-b.at);const s=score(m,h);
@@ -399,7 +409,7 @@ const sheet=$('#sheet');let F=null;
 const openSheet=()=>sheet.classList.add('on');
 const closeSheet=()=>{sheet.classList.remove('on');F=null;$('#shB').onclick=null};
 const pad=sel=>`<div class="pad">${Array.from({length:23},(_,i)=>`<button data-n="${i+1}" class="${String(sel)===String(i+1)?'on':''}">${i+1}</button>`).join('')}</div>`;
-const teamBtns=(m,sel,multi)=>`<div class="ch">${['D','E'].map(t=>`<button data-v="${t}" style="background:${tc(m,t)}" class="${multi&&!sel.includes(t)?'off':''}">${esc(tn(m,t))}</button>`).join('')}</div>`;
+const teamBtns=(m,sel,multi)=>`<div class="ch">${['D','E'].map(t=>`<button data-v="${t}" style="${tbtn(m,t)}" class="${multi&&!sel.includes(t)?'off':''}">${esc(tn(m,t))}</button>`).join('')}</div>`;
 function flow(title,steps,done,pre){const d={nums:{},...(pre||{})};const L=live(M());if(L){d.half=L.half;d.min=L.min;steps=steps.filter(s=>s.k!=='half'&&s.k!=='min')}F={title,steps,i:0,j:0,d,done};if(!steps.length)return finish();openSheet();drawStep()}
 function finish(){const r=F.done(F.d);closeSheet();save();render();if(r)flash(r);buzz(30)}
 function crumb(){const m=M(),d=F.d,p=[];if(d.teams)p.push(d.teams.map(t=>tn(m,t)).join(' + '));if(d.half)p.push(d.half==='1'?'1re MT':'2e MT');if(d.min!=null&&F.steps[F.i]?.k!=='min')p.push(d.min+"'");return p.join(' · ')}
@@ -450,7 +460,7 @@ function editEv(id){
  F={edit:1};openSheet();$('#shBack').style.visibility='hidden';
  const draw=()=>{$('#shT').innerHTML='Corriger<small>'+esc(ACT[ev.type][0])+'</small>';
  $('#shB').innerHTML=`<p class="q">Minute</p><div class="mn"><button data-x="m-">−</button><input id="eMin" type="number" inputmode="numeric" value="${ev.min}" aria-label="Minute"><button data-x="m+">+</button></div>
- <div class="ch" style="margin-bottom:10px">${['D','E'].map(t=>`<button data-t="${t}" style="background:${tc(m,t)};min-height:58px" class="${ev.team===t?'':'off'}">${esc(tn(m,t))}</button>`).join('')}</div>
+ <div class="ch" style="margin-bottom:10px">${['D','E'].map(t=>`<button data-t="${t}" style="${tbtn(m,t)};min-height:58px" class="${ev.team===t?'':'off'}">${esc(tn(m,t))}</button>`).join('')}</div>
  <div class="ch" style="margin-bottom:12px"><button data-x="h1" style="background:var(--ink);min-height:58px" class="${ev.half==='1'?'':'off'}">1re MT</button><button data-x="h2" style="background:var(--ink);min-height:58px" class="${ev.half==='2'?'':'off'}">2e MT</button></div>
  ${NUMQ.includes(ev.type)?'<p class="q">Numéro du joueur</p>'+pad(ev.num)+'<button class="btn ghost" data-x="nonum" style="margin-top:8px">Sans numéro</button>':''}
  <div class="row2" style="margin-top:14px"><button class="btn ghost" data-x="del">Supprimer</button><button class="btn" data-x="ok">Valider</button></div>`;
@@ -498,7 +508,7 @@ function recapHTML(m){
  const sh=t=>esc(tn(m,t).slice(0,6));
  const head=`<thead><tr><th></th><th colspan="2">1re MT</th><th colspan="2">2e MT</th><th colspan="2">Total</th></tr><tr><th></th>${(`<th style="color:${tc(m,'D')}">${sh('D')}</th><th style="color:${tc(m,'E')}">${sh('E')}</th>`).repeat(3)}</tr></thead>`;
  const G=chartsHTML(m);
- const grp=(id,title,color,rows)=>`<button class="gb${OPEN.has(id)?' open':''}" data-g="${esc(id)}"><span><i style="background:${color}"></i>${title}</span></button>${OPEN.has(id)?G[id]:`<div style="overflow-x:auto;border-radius:16px"><table class="tbl">${head}<tbody>${rows}</tbody></table></div>`}`;
+ const grp=(id,title,color,rows)=>`<button class="gb${OPEN.has(id)?' open':''}" data-g="${esc(id)}"><span><i style="background:${color}"></i>${title}</span></button>${OPEN.has(id)?G[id]+`<div style="overflow-x:auto;border-radius:16px;margin-bottom:6px"><table class="tbl">${head}<tbody>${rows}</tbody></table></div>`:''}`;
  let r=grp('score','Score','var(--ink)',`<tr class="tot"><td>Score</td><td>${s1.D}</td><td>${s1.E}</td><td>${s2.D}</td><td>${s2.E}</td><td>${s.D}</td><td>${s.E}</td></tr>`);
  r+=grp('pts','Points et cartons','var(--acc)',EVK.map(k=>row(ACT[k][0],(h,t)=>h?cnt(m,t,k,h):cnt(m,t,k))).join(''));
  for(const c of CATS)r+=grp(c.t,c.t,c.c,c.items.map(([k,l])=>row(l,(h,t)=>st(h,t,k))).join(''));
@@ -555,17 +565,16 @@ function anaVal(m,t,it){const[k,,kind,src]=it,a=m.ana;
 }
 function renderAna(){
  const m=M(),a=anaFix(m),t=anaSide==='mine'?a.mine:(a.mine==='D'?'E':'D');
- const inp=(k,i,ph)=>`<input data-ak="${k}" data-ai="${i}" value="${esc(a[k][i])}" placeholder="${ph}">`;
+ const inp=(k,i,ph)=>`<textarea data-ak="${k}" data-ai="${i}" rows="2" placeholder="${ph}">${esc(a[k][i])}</textarea>`;
  $('#anaBox').innerHTML=`
- <div class="card"><h2>Mon équipe</h2><div class="seg" style="background:var(--soft);margin:0">${['D','E'].map(x=>`<button data-mine="${x}" class="${a.mine===x?'on':''}">${esc(tn(m,x))}</button>`).join('')}</div></div>
- <div class="card"><h2>Objectif du match</h2><input data-af="obj" value="${esc(a.obj||'')}" placeholder="Ex. gagner la conquête"><div class="tg ok2" style="margin-top:8px"><button data-objok="1" class="${a.objOk===true?'on':''}">Respecté</button><button data-objok="0" class="${a.objOk===false?'on':''}">Non respecté</button></div></div>
+ <div class="card"><h2>Mon équipe</h2><div class="seg" style="background:var(--soft);margin:0">${['D','E'].map(x=>`<button data-mine="${x}" style="${a.mine===x?tbtn(m,x):''}">${esc(tn(m,x))}</button>`).join('')}</div></div>
  <div class="card"><h2>Ressenti après le match · 1 à 3 mots</h2><div class="tg pos">${POS.map(w=>`<button data-feel="${w}" class="${a.feel.includes(w)?'on':''}">${w}</button>`).join('')}</div><div class="tg neg" style="margin-top:8px">${NEG.map(w=>`<button data-feel="${w}" class="${a.feel.includes(w)?'on':''}">${w}</button>`).join('')}</div><input data-af="feelFree" value="${esc(a.feelFree||'')}" placeholder="Autre mot…" style="margin-top:10px"></div>
- <div class="seg">${['mine','opp'].map(x=>`<button data-side="${x}" class="${anaSide===x?'on':''}">${x==='mine'?'Mon équipe':'Adversaire'} · ${esc(tn(m,x==='mine'?a.mine:(a.mine==='D'?'E':'D')))}</button>`).join('')}</div>
- ${ANA.map(c=>`<div class="asec"><h3><i style="background:${c.c}"></i>${c.t}</h3>${c.items.map(it=>{const r=a.r[t][it[0]];return`<div class="ar"><span class="l">${it[1]}</span><span class="k">${anaVal(m,t,it)}</span><span class="rt">${[['+','p'],['=','e'],['−','n']].map(([v,cl])=>`<button class="${cl}${r===v?' on':''}" data-rate="${it[0]}" data-v="${v}" aria-label="${it[1]} ${v}">${v}</button>`).join('')}</span></div>`}).join('')}</div>`).join('')}
+ <div class="seg">${['mine','opp'].map(x=>`<button data-side="${x}" style="${anaSide===x?tbtn(m,x==='mine'?a.mine:(a.mine==='D'?'E':'D')):''}">${x==='mine'?'Mon équipe':'Adversaire'} · ${esc(tn(m,x==='mine'?a.mine:(a.mine==='D'?'E':'D')))}</button>`).join('')}</div>
+ ${ANA.map(c=>`<div class="asec"><h3 style="background:${c.c}">${c.t}</h3>${c.items.map(it=>{const r=a.r[t][it[0]];return`<div class="ar"><span class="l">${it[1]}</span><span class="rt">${[['+','p'],['=','e'],['−','n']].map(([v,cl])=>`<button class="${cl}${r===v?' on':''}" data-rate="${it[0]}" data-v="${v}" aria-label="${it[1]} ${v}">${v}</button>`).join('')}</span></div>`}).join('')}</div>`).join('')}
  <div class="card"><h2>Bilan de l'équipe</h2><div class="kcs">
-  <div class="kc" style="background:#dcfce7"><b style="color:#15803d">À conserver</b>${inp('keep',0,'…')}${inp('keep',1,'…')}</div>
-  <div class="kc" style="background:#ffedd5"><b style="color:#c2410c">À changer</b>${inp('change',0,'…')}${inp('change',1,'…')}</div>
-  <div class="kc" style="background:#fee2e2"><b style="color:#b91c1c">À arrêter</b>${inp('stop',0,'…')}${inp('stop',1,'…')}</div></div></div>
+  <div class="kc" style="background:#dcfce7"><b style="color:#15803d">À conserver</b>${inp('keep',0,'…')}</div>
+  <div class="kc" style="background:#ffedd5"><b style="color:#c2410c">À changer</b>${inp('change',0,'…')}</div>
+  <div class="kc" style="background:#fee2e2"><b style="color:#b91c1c">À arrêter</b>${inp('stop',0,'…')}</div></div></div>
  <div class="card"><h2>Notes · à retenir pour le match retour</h2><textarea data-af="notes" rows="4" placeholder="…">${esc(a.notes||'')}</textarea></div>`;
 }
 document.addEventListener('input',e=>{const el=e.target,m=M();if(!m||!el.closest('#anaBox'))return;const a=anaFix(m);if(el.dataset.af)a[el.dataset.af]=el.value;else if(el.dataset.ak)a[el.dataset.ak][+el.dataset.ai]=el.value;save()});
@@ -594,6 +603,8 @@ document.addEventListener('click',e=>{
  if(!m)return;
  if(b.closest('#anaBox')&&anaClick(b,m))return;
  if(b.dataset.col){m.col[b.dataset.col]=b.dataset.c;save();return renderInfos()}
+ if(b.dataset.col2){m.col2[b.dataset.col2]=b.dataset.c;save();return renderInfos()}
+ if(b.dataset.jr){m.journee=m.journee===b.dataset.jr?'':b.dataset.jr;save();return renderInfos()}
  if(b.dataset.ck)return clockDo(m,b.dataset.ck);
  if(b.dataset.flow)return FLOWS[b.dataset.flow]();
  if(b.dataset.s)return statFlow(b.dataset.s,b.dataset.t,+b.dataset.d);
