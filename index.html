@@ -476,7 +476,7 @@ for(const c of['J','B','R'])FLOWS['carton_'+c]=()=>flow(ACT['carton_'+c][0],[{k:
 function statFlow(k,t,dir){
  const m=M();
  if(dir<0&&!sv(m,'1',t,k)&&!sv(m,'2',t,k))return flash('Déjà à 0');
- flow(`${dir>0?'+1':'−1'} ${LBL[k]}`,[{k:'half'}],d=>{const o=m.stats[d.half][t];if(dir<0&&!(o[k]>0))return'Rien à retirer en '+(d.half==='1'?'1re':'2e')+' MT';o[k]=(o[k]||0)+dir;lastOp={k:'st',s:k,t,h:d.half,d:dir};return`<b>${dir>0?'+1':'−1'}</b> ${LBL[k]} · ${esc(tn(m,t))}`},{teams:[t]});
+ flow(`${dir>0?'+1':'−1'} ${LBL[k]}`,[{k:'half'}],d=>{const o=m.stats[d.half][t];if(dir<0&&!(o[k]>0))return'Rien à retirer en '+(d.half==='1'?'1re':'2e')+' MT';o[k]=(o[k]||0)+dir;lastOp={k:'st',s:k,t,h:d.half,d:dir};m.slog=m.slog||[];if(dir>0)m.slog.push({k,t,h:d.half,min:d.min??null,at:Date.now()});else{const i=m.slog.map(x=>x.k===k&&x.t===t&&x.h===d.half).lastIndexOf(true);if(i>=0)m.slog.splice(i,1)}return`<b>${dir>0?'+1':'−1'}</b> ${LBL[k]} · ${esc(tn(m,t))}`},{teams:[t]});
 }
 
 function editEv(id){
@@ -664,7 +664,7 @@ const fname=m=>('rugby_'+m.date+'_'+tn(m,'D')+'_'+tn(m,'E')).replace(/[^\p{L}\d_
 function dataFor(ms){
  const cote=t=>t==='D'?'domicile':'exterieur';
  return{format:'page-direct-rugby',version:3,exporte_le:new Date().toISOString(),
-  lecture:{points:{essai:5,transformation_reussie:2,penalite_reussie:3,drop:3},cote:'domicile = équipe D, exterieur = équipe E',mi_temps:'1 = première mi-temps, 2 = seconde mi-temps',minute:'minute du match (chrono ou saisie)'},
+  lecture:{points:{essai:5,transformation_reussie:2,penalite_reussie:3,drop:3},cote:'domicile = équipe D, exterieur = équipe E',mi_temps:'1 = première mi-temps, 2 = seconde mi-temps',minute:'minute du match (chrono ou saisie) ; dans stats_minute_par_minute, null = notée sans chrono'},
   matchs:ms.map(m=>{const sc=h=>{const s=score(m,h);return{domicile:s.D,exterieur:s.E}};
    const tot=t=>{const o={points:score(m)[t]};for(const k of EVK)o[ACT[k][0]]=cnt(m,t,k);for(const c of CATS)for(const[k,l]of c.items)o[c.t+' - '+l]=sv(m,'1',t,k)+sv(m,'2',t,k);return o};
    return{id:m.id,date:m.date,competition:m.comp,journee:m.journee,source_video:m.source||'',saisi_par:m.by||'',equipes:{domicile:tn(m,'D'),exterieur:tn(m,'E')},
@@ -673,6 +673,7 @@ function dataFor(ms){
     actions:[...m.events].filter(e=>EVK.includes(e.type)).sort((a,b)=>a.half-b.half||a.min-b.min).map(e=>({mi_temps:+e.half,minute:e.min,equipe:tn(m,e.team),cote:cote(e.team),action:e.type,libelle:ACT[e.type][0],points:ACT[e.type][1],numero_joueur:e.num?+e.num:null})),
     analyse:(()=>{const a=anaFix(m),side=x=>x==='D'?'domicile':'exterieur',ev=t=>{const o={};for(const c of ANA)for(const it of c.items){const k=it[0],r=a.r[t][k];const v={categorie:c.t,critere:it[1],evaluation:r==='+'?'point fort':r==='='?'niveau correct':r==='−'?'point faible':null};if(it[2]==='m'){v.reussis=a.c[t][k+'_ok']||0;v.rates=a.c[t][k+'_ko']||0}if(it[2]==='m1')v.nombre=a.c[t][k]||0;o[k]=v}return o};
      return{mon_equipe:tn(m,a.mine),cote_mon_equipe:side(a.mine),objectif:a.obj||'',objectif_respecte:a.objOk??null,ressenti:[...a.feel,...(a.feelFree?[a.feelFree]:[])],evaluation_mon_equipe:ev(a.mine),evaluation_adversaire:ev(a.mine==='D'?'E':'D'),a_conserver:a.keep.filter(Boolean),a_changer:a.change.filter(Boolean),a_arreter:a.stop.filter(Boolean),notes_match_retour:a.notes||''}})(),
+    stats_minute_par_minute:(m.slog||[]).slice().sort((a,b)=>a.h-b.h||(a.min??999)-(b.min??999)||a.at-b.at).map(x=>({mi_temps:+x.h,minute:x.min,equipe:tn(m,x.t),cote:cote(x.t),categorie:(CATS.find(c=>c.items.some(i=>i[0]===x.k))||{}).t,statistique:LBL[x.k],heure_saisie:new Date(x.at).toTimeString().slice(0,8)})),
     statistiques:['1','2'].flatMap(h=>['D','E'].flatMap(t=>CATS.flatMap(c=>c.items.map(([k,l])=>({mi_temps:+h,equipe:tn(m,t),cote:cote(t),categorie:c.t,statistique:l,valeur:sv(m,h,t,k)})))))}})}
 }
 function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
@@ -690,6 +691,7 @@ function loadX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{cons
 async function exportX(ms,name){if(!ms.length)return flash('Aucun match');try{flash('Préparation…');await loadX();const D=dataFor(ms).matchs;
  const S={'Matchs':D.map(m=>({id:m.id,date:m.date,competition:m.competition,journee:m.journee,source_video:m.source_video,saisi_par:m.saisi_par,domicile:m.equipes.domicile,exterieur:m.equipes.exterieur,score_domicile:m.score.final.domicile,score_exterieur:m.score.final.exterieur,mt1_domicile:m.score.mi_temps_1.domicile,mt1_exterieur:m.score.mi_temps_1.exterieur,mt2_domicile:m.score.mi_temps_2.domicile,mt2_exterieur:m.score.mi_temps_2.exterieur})),
   'Actions':D.flatMap(m=>m.actions.map(a=>({match_id:m.id,date:m.date,...a}))),
+  'Stats minute par minute':D.flatMap(m=>m.stats_minute_par_minute.map(a=>({match_id:m.id,date:m.date,...a}))),
   'Statistiques':D.flatMap(m=>m.statistiques.map(a=>({match_id:m.id,date:m.date,...a}))),
   'Totaux':D.flatMap(m=>['domicile','exterieur'].map(c=>({match_id:m.id,date:m.date,cote:c,equipe:m.equipes[c],...m.totaux[c]})))};
  const wb=XLSX.utils.book_new();for(const k in S)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S[k].length?S[k]:[{info:'aucune donnée'}]),k);XLSX.writeFile(wb,name);flash('Fichier Excel créé')}catch(_){flash('Export impossible')}}
