@@ -57,6 +57,8 @@ input,textarea{font:inherit;font-size:16px;color:var(--tx);background:var(--soft
 .mitem b{font:800 17px "Inter Tight";display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mitem small{color:var(--mute);font-size:13px}
 .mitem .s{font:900 26px "Inter Tight";letter-spacing:-.03em}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px;align-items:stretch;margin-bottom:8px}.mrow .mitem{margin:0}
+.mdel{border-radius:18px;background:var(--card);color:#dc2626;display:grid;place-items:center}.mdel svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mitem.cur{outline:3px solid var(--acc);outline-offset:-3px}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0}
 .empty{color:var(--mute);font-size:14px;margin:6px 0}
@@ -396,7 +398,7 @@ function renderThm(){const d=document.documentElement.dataset.th==='dark';$$('#t
 function renderMatchs(){renderThm();
  const l=$('#mlist');
  if(!db.matches.length){l.innerHTML='<p class="empty">Aucun match pour l\'instant. Crée ton premier match.</p>';return}
- l.innerHTML=db.matches.map(m=>{const s=score(m);return`<button class="mitem${m.id===db.cur?' cur':''}" data-id="${esc(m.id)}"><span><b>${esc(tn(m,'D'))} – ${esc(tn(m,'E'))}</b><small>${esc(m.date?m.date.split('-').reverse().join('/'):'')}${m.comp?' · '+esc(m.comp):''}${m.journee?' · '+esc(m.journee):''}</small></span><span class="s">${s.D}–${s.E}</span></button>`}).join('');
+ l.innerHTML=db.matches.map(m=>{const s=score(m);return`<div class="mrow"><button class="mitem${m.id===db.cur?' cur':''}" data-id="${esc(m.id)}"><span><b>${esc(tn(m,'D'))} – ${esc(tn(m,'E'))}</b><small>${esc(m.date?m.date.split('-').reverse().join('/'):'')}${m.comp?' · '+esc(m.comp):''}${m.journee?' · '+esc(m.journee):''}</small></span><span class="s">${s.D}–${s.E}</span></button><button class="mdel" data-mdel="${esc(m.id)}" aria-label="Supprimer ce match"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>`}).join('');
 }
 function renderInfos(){const m=M();$$('[data-f]').forEach(i=>{if(document.activeElement!==i)i.value=m[i.dataset.f]||''});
  const a=anaFix(m),LT={M:a.mine,O:a.mine==='D'?'E':'D'};
@@ -609,6 +611,10 @@ function anaClick(b,m){const a=anaFix(m),t=anaSide==='mine'?a.mine:(a.mine==='D'
  else if(b.dataset.am){const k=b.dataset.am;a.c[t][k]=Math.max(0,(a.c[t][k]||0)+ +b.dataset.d)}
  else return false;
  save();const y=scrollY;renderAna();scrollTo(0,y);return true}
+function askDel(m){if(!m)return;
+ F={edit:1};openSheet();$('#shBack').style.visibility='hidden';$('#shT').innerHTML='Supprimer ce match ?<small>'+esc(tn(m,'D'))+' – '+esc(tn(m,'E'))+'</small>';
+ $('#shB').innerHTML='<p class="q">Toutes ses données seront effacées. Cette action est définitive.</p><div class="row2"><button class="btn ghost" data-x="no">Garder</button><button class="btn" data-x="yes" style="background:#dc2626">Supprimer</button></div>';
+ $('#shB').onclick=ev=>{const x=ev.target.closest('button')?.dataset.x;if(x==='yes'){db.matches=db.matches.filter(z=>z!==m);if(db.cur===m.id)db.cur=null;save();closeSheet();go('matchs');flash('Match supprimé')}else if(x==='no')closeSheet()}}
 /* ---------- clics ---------- */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||sheet.contains(b))return;
@@ -616,6 +622,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.go)return go(b.dataset.go);
  if(b.dataset.th){document.documentElement.dataset.th=b.dataset.th;try{localStorage.setItem('pdr.theme',b.dataset.th)}catch(_){}renderThm();return}
  if(b.id==='newM')return newMatch();
+ if(b.dataset.mdel)return askDel(db.matches.find(z=>z.id===b.dataset.mdel));
  if(b.dataset.id){db.cur=b.dataset.id;lastOp=null;return go('direct')}
  if(b.id==='exp')return copyTxt(JSON.stringify(db.matches),'Données copiées');
  if(b.id==='imp'){const x=$('#impBox');x.style.display=x.style.display==='none'?'block':'none';return}
@@ -640,11 +647,7 @@ document.addEventListener('click',e=>{
  if(b.id==='jOne')return dlJSON([m],fname(m)+'.json');
  if(b.id==='sOne')return sendMatches([m],fname(m));
  if(b.id==='copyB')return copyTxt(bilanTxt(m),'Résumé copié');
- if(b.id==='delM'){
-  F={edit:1};openSheet();$('#shBack').style.visibility='hidden';$('#shT').innerHTML='Supprimer ce match ?<small>'+esc(tn(m,'D'))+' – '+esc(tn(m,'E'))+'</small>';
-  $('#shB').innerHTML='<p class="q">Cette action est définitive.</p><div class="row2"><button class="btn ghost" data-x="no">Annuler</button><button class="btn" data-x="yes">Supprimer</button></div>';
-  $('#shB').onclick=ev=>{const x=ev.target.closest('button')?.dataset.x;if(x==='yes'){db.matches=db.matches.filter(z=>z!==m);db.cur=null;save();closeSheet();go('matchs')}else if(x==='no')closeSheet()};
- }
+ if(b.id==='delM')return askDel(m);
 });
 function copyTxt(t,ok){try{navigator.clipboard.writeText(t).then(()=>flash(ok),()=>flash('Copie impossible'))}catch(_){flash('Copie impossible')}}
 function bilanTxt(m){
