@@ -98,6 +98,7 @@ input,textarea{font:inherit;font-size:16px;color:var(--tx);background:var(--soft
   <label class="lbl" for="fDate" style="margin-top:0">Date</label><input type="date" id="fDate" data-f="date">
   <label class="lbl" for="fComp">Compétition</label><input id="fComp" data-f="comp" placeholder="Ex. Fédérale 1 · Poule 2">
   <span class="lbl">Journée</span><div class="jr" id="jrBox"></div>
+  <label class="lbl" for="fSrc">Source de la vidéo</label><input id="fSrc" data-f="source" placeholder="Ex. chaîne YouTube du club, lien…">
   <label class="lbl" for="fBy">Stats prises par</label><input id="fBy" data-f="by" placeholder="Ton nom (envoyé avec le match)">
  </div>
  <button class="btn acc" data-go="direct">Aller au direct</button>
@@ -646,7 +647,7 @@ document.addEventListener('click',e=>{
 });
 function copyTxt(t,ok){try{navigator.clipboard.writeText(t).then(()=>flash(ok),()=>flash('Copie impossible'))}catch(_){flash('Copie impossible')}}
 function bilanTxt(m){
- const s=score(m),L=[`${tn(m,'D')} ${s.D} – ${s.E} ${tn(m,'E')}`,[m.date,m.comp,m.journee].filter(Boolean).join(' · '),m.by?'Stats : '+m.by:'',''];
+ const s=score(m),L=[`${tn(m,'D')} ${s.D} – ${s.E} ${tn(m,'E')}`,[m.date,m.comp,m.journee].filter(Boolean).join(' · '),m.source?'Source : '+m.source:'',m.by?'Stats : '+m.by:'',''];
  for(const h of['1','2']){L.push(HL[h].toUpperCase());for(const e of m.events.filter(z=>z.half===h).sort((a,b)=>a.min-b.min))L.push(`${e.min}' ${tn(m,e.team)} ${ACT[e.type][0]}${e.num?' N°'+e.num:''}`);
   for(const c of CATS)for(const[k,l]of c.items)L.push(`${c.t} – ${l} : ${tn(m,'D')} ${sv(m,h,'D',k)} / ${tn(m,'E')} ${sv(m,h,'E',k)}`);L.push('')}
  return L.join('\n');
@@ -658,7 +659,7 @@ function dataFor(ms){
   lecture:{points:{essai:5,transformation_reussie:2,penalite_reussie:3,drop:3},cote:'domicile = équipe D, exterieur = équipe E',mi_temps:'1 = première mi-temps, 2 = seconde mi-temps',minute:'minute du match (chrono ou saisie)'},
   matchs:ms.map(m=>{const sc=h=>{const s=score(m,h);return{domicile:s.D,exterieur:s.E}};
    const tot=t=>{const o={points:score(m)[t]};for(const k of EVK)o[ACT[k][0]]=cnt(m,t,k);for(const c of CATS)for(const[k,l]of c.items)o[c.t+' - '+l]=sv(m,'1',t,k)+sv(m,'2',t,k);return o};
-   return{id:m.id,date:m.date,competition:m.comp,journee:m.journee,saisi_par:m.by||'',equipes:{domicile:tn(m,'D'),exterieur:tn(m,'E')},
+   return{id:m.id,date:m.date,competition:m.comp,journee:m.journee,source_video:m.source||'',saisi_par:m.by||'',equipes:{domicile:tn(m,'D'),exterieur:tn(m,'E')},
     score:{final:sc(),mi_temps_1:sc('1'),mi_temps_2:sc('2')},
     totaux:{domicile:tot('D'),exterieur:tot('E')},
     actions:[...m.events].filter(e=>EVK.includes(e.type)).sort((a,b)=>a.half-b.half||a.min-b.min).map(e=>({mi_temps:+e.half,minute:e.min,equipe:tn(m,e.team),cote:cote(e.team),action:e.type,libelle:ACT[e.type][0],points:ACT[e.type][1],numero_joueur:e.num?+e.num:null})),
@@ -679,7 +680,7 @@ async function sendMatches(ms,base){
 }
 function loadX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function exportX(ms,name){if(!ms.length)return flash('Aucun match');try{flash('Préparation…');await loadX();const D=dataFor(ms).matchs;
- const S={'Matchs':D.map(m=>({id:m.id,date:m.date,competition:m.competition,journee:m.journee,saisi_par:m.saisi_par,domicile:m.equipes.domicile,exterieur:m.equipes.exterieur,score_domicile:m.score.final.domicile,score_exterieur:m.score.final.exterieur,mt1_domicile:m.score.mi_temps_1.domicile,mt1_exterieur:m.score.mi_temps_1.exterieur,mt2_domicile:m.score.mi_temps_2.domicile,mt2_exterieur:m.score.mi_temps_2.exterieur})),
+ const S={'Matchs':D.map(m=>({id:m.id,date:m.date,competition:m.competition,journee:m.journee,source_video:m.source_video,saisi_par:m.saisi_par,domicile:m.equipes.domicile,exterieur:m.equipes.exterieur,score_domicile:m.score.final.domicile,score_exterieur:m.score.final.exterieur,mt1_domicile:m.score.mi_temps_1.domicile,mt1_exterieur:m.score.mi_temps_1.exterieur,mt2_domicile:m.score.mi_temps_2.domicile,mt2_exterieur:m.score.mi_temps_2.exterieur})),
   'Actions':D.flatMap(m=>m.actions.map(a=>({match_id:m.id,date:m.date,...a}))),
   'Statistiques':D.flatMap(m=>m.statistiques.map(a=>({match_id:m.id,date:m.date,...a}))),
   'Totaux':D.flatMap(m=>['domicile','exterieur'].map(c=>({match_id:m.id,date:m.date,cote:c,equipe:m.equipes[c],...m.totaux[c]})))};
