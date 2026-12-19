@@ -74,10 +74,11 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sof
  <h1 class="ttl">Le match.</h1>
  <p class="lead">Les noms et couleurs servent partout dans l'appli.</p>
  <div class="card">
-  <label class="lbl" for="fD" style="margin-top:0">Équipe à domicile</label><input id="fD" data-f="home" placeholder="Domicile">
-  <div class="sw" id="swD"></div><span class="lbl">2e couleur (facultatif)</span><div class="sw" id="sw2D"></div>
-  <label class="lbl" for="fE">Équipe à l'extérieur</label><input id="fE" data-f="away" placeholder="Extérieur">
-  <div class="sw" id="swE"></div><span class="lbl">2e couleur (facultatif)</span><div class="sw" id="sw2E"></div>
+  <h2>Mon équipe</h2><div class="seg" id="hsel" style="background:var(--soft);margin-bottom:10px"></div>
+  <input id="fM" data-tm="mine" placeholder="Nom de ton équipe"><span class="lbl">Couleur</span><div class="sw" id="swM"></div><span class="lbl">2e couleur (facultatif)</span><div class="sw" id="sw2M"></div>
+ </div>
+ <div class="card"><h2>Adversaire</h2>
+  <input id="fO" data-tm="opp" placeholder="Nom de l'adversaire"><span class="lbl">Couleur</span><div class="sw" id="swO"></div><span class="lbl">2e couleur (facultatif)</span><div class="sw" id="sw2O"></div>
  </div>
  <div class="card">
   <label class="lbl" for="fDate" style="margin-top:0">Date</label><input type="date" id="fDate" data-f="date">
@@ -178,8 +179,9 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sof
 .gb{display:flex;justify-content:space-between;align-items:center;width:100%;margin:14px 0 8px;padding:14px 18px;border-radius:999px;background:var(--card);font:800 18px "Inter Tight"}
 .gb i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}
 .gb span{display:flex;align-items:center}
-.gb{min-height:64px}.gb::after{content:"Ouvrir";font:700 12px Inter;background:var(--acc);border-radius:999px;padding:6px 11px}
-.gb.open{background:var(--ink);color:#fff}.gb.open::after{content:"Fermer";background:#fff;color:var(--ink)}
+.gb{min-height:64px}.gb::after{content:"";width:34px;height:34px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c0c0c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/18px no-repeat;transition:transform .2s}
+.fold{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:4px 0 10px;padding:10px;border-radius:999px;background:var(--card);font:700 13px Inter;color:var(--mute)}
+.gb.open{background:var(--ink);color:#fff}.gb.open::after{transform:rotate(180deg);background-color:#fff}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
 .tbl th,.tbl td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line)}
 .tbl td:first-child,.tbl th:first-child{text-align:left;padding-left:12px}
@@ -232,7 +234,7 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sof
 </style>
 <section class="view" id="v-ana">
  <h1 class="ttl">Analyse.</h1>
- <p class="lead">Comme la page Analyse du carnet : évalue ton équipe et l'adversaire.</p>
+ <p class="lead">Comme la page Analyse du carnet : évalue ton équipe et l'adversaire. Ton équipe se choisit dans Infos.</p>
  <div id="anaBox"></div>
 </section>
 
@@ -379,8 +381,11 @@ function renderMatchs(){
  l.innerHTML=db.matches.map(m=>{const s=score(m);return`<button class="mitem${m.id===db.cur?' cur':''}" data-id="${esc(m.id)}"><span><b>${esc(tn(m,'D'))} – ${esc(tn(m,'E'))}</b><small>${esc(m.date?m.date.split('-').reverse().join('/'):'')}${m.comp?' · '+esc(m.comp):''}${m.journee?' · '+esc(m.journee):''}</small></span><span class="s">${s.D}–${s.E}</span></button>`}).join('');
 }
 function renderInfos(){const m=M();$$('[data-f]').forEach(i=>{if(document.activeElement!==i)i.value=m[i.dataset.f]||''});
- for(const t of['D','E']){$('#sw'+t).innerHTML=PAL.map(c=>`<button data-col="${t}" data-c="${c}" style="background:${c}" class="${m.col[t]===c?'on':''}" aria-label="${PALN[c]}"></button>`).join('');
-  $('#sw2'+t).innerHTML=`<button class="no${m.col2[t]?'':' on'}" data-col2="${t}" data-c="">Aucune</button>`+PAL.map(c=>`<button data-col2="${t}" data-c="${c}" style="background:${c}" class="${m.col2[t]===c?'on':''}" aria-label="${PALN[c]}"></button>`).join('')}
+ const a=anaFix(m),LT={M:a.mine,O:a.mine==='D'?'E':'D'};
+ $('#hsel').innerHTML=[['D','À domicile'],['E',"À l'extérieur"]].map(([x,l])=>`<button data-mside="${x}" class="${a.mine===x?'on':''}">${l}</button>`).join('');
+ for(const k of['M','O']){const i=$('#f'+k),t=LT[k];if(document.activeElement!==i)i.value=t==='D'?m.home:m.away;
+  $('#sw'+k).innerHTML=PAL.map(c=>`<button data-col="${t}" data-c="${c}" style="background:${c}" class="${m.col[t]===c?'on':''}" aria-label="${PALN[c]}"></button>`).join('');
+  $('#sw2'+k).innerHTML=`<button class="no${m.col2[t]?'':' on'}" data-col2="${t}" data-c="">Aucune</button>`+PAL.map(c=>`<button data-col2="${t}" data-c="${c}" style="background:${c}" class="${m.col2[t]===c?'on':''}" aria-label="${PALN[c]}"></button>`).join('')}
  $('#jrBox').innerHTML=Array.from({length:22},(_,i)=>`<button data-jr="J${i+1}" class="${m.journee==='J'+(i+1)?'on':''}">${i+1}</button>`).join('')}
 function opTxt(m,o){
  if(o.k==='st')return`${o.d>0?'+1':'−1'} ${LBL[o.s]} · ${esc(tn(m,o.t))} · ${o.h==='1'?'1re':'2e'} MT`;
@@ -508,7 +513,7 @@ function recapHTML(m){
  const sh=t=>esc(tn(m,t).slice(0,6));
  const head=`<thead><tr><th></th><th colspan="2">1re MT</th><th colspan="2">2e MT</th><th colspan="2">Total</th></tr><tr><th></th>${(`<th style="color:${tc(m,'D')}">${sh('D')}</th><th style="color:${tc(m,'E')}">${sh('E')}</th>`).repeat(3)}</tr></thead>`;
  const G=chartsHTML(m);
- const grp=(id,title,color,rows)=>`<button class="gb${OPEN.has(id)?' open':''}" data-g="${esc(id)}"><span><i style="background:${color}"></i>${title}</span></button>${OPEN.has(id)?G[id]+`<div style="overflow-x:auto;border-radius:16px;margin-bottom:6px"><table class="tbl">${head}<tbody>${rows}</tbody></table></div>`:''}`;
+ const grp=(id,title,color,rows)=>`<button class="gb${OPEN.has(id)?' open':''}" data-g="${esc(id)}"><span><i style="background:${color}"></i>${title}</span></button>${OPEN.has(id)?G[id]+`<div style="overflow-x:auto;border-radius:16px;margin-bottom:6px"><table class="tbl">${head}<tbody>${rows}</tbody></table></div><button class="fold" data-g="${esc(id)}">▲ Replier</button>`:''}`;
  let r=grp('score','Score','var(--ink)',`<tr class="tot"><td>Score</td><td>${s1.D}</td><td>${s1.E}</td><td>${s2.D}</td><td>${s2.E}</td><td>${s.D}</td><td>${s.E}</td></tr>`);
  r+=grp('pts','Points et cartons','var(--acc)',EVK.map(k=>row(ACT[k][0],(h,t)=>h?cnt(m,t,k,h):cnt(m,t,k))).join(''));
  for(const c of CATS)r+=grp(c.t,c.t,c.c,c.items.map(([k,l])=>row(l,(h,t)=>st(h,t,k))).join(''));
@@ -567,9 +572,9 @@ function renderAna(){
  const m=M(),a=anaFix(m),t=anaSide==='mine'?a.mine:(a.mine==='D'?'E':'D');
  const inp=(k,i,ph)=>`<textarea data-ak="${k}" data-ai="${i}" rows="2" placeholder="${ph}">${esc(a[k][i])}</textarea>`;
  $('#anaBox').innerHTML=`
- <div class="card"><h2>Mon équipe</h2><div class="seg" style="background:var(--soft);margin:0">${['D','E'].map(x=>`<button data-mine="${x}" style="${a.mine===x?tbtn(m,x):''}">${esc(tn(m,x))}</button>`).join('')}</div></div>
- <div class="card"><h2>Ressenti après le match · 1 à 3 mots</h2><div class="tg pos">${POS.map(w=>`<button data-feel="${w}" class="${a.feel.includes(w)?'on':''}">${w}</button>`).join('')}</div><div class="tg neg" style="margin-top:8px">${NEG.map(w=>`<button data-feel="${w}" class="${a.feel.includes(w)?'on':''}">${w}</button>`).join('')}</div><input data-af="feelFree" value="${esc(a.feelFree||'')}" placeholder="Autre mot…" style="margin-top:10px"></div>
+
  <div class="seg">${['mine','opp'].map(x=>`<button data-side="${x}" style="${anaSide===x?tbtn(m,x==='mine'?a.mine:(a.mine==='D'?'E':'D')):''}">${x==='mine'?'Mon équipe':'Adversaire'} · ${esc(tn(m,x==='mine'?a.mine:(a.mine==='D'?'E':'D')))}</button>`).join('')}</div>
+ ${anaSide!=='mine'?'':`<div class="card"><h2>Ressenti après le match · 1 à 3 mots</h2><div class="tg pos">${POS.map(w=>`<button data-feel="${w}" class="${a.feel.includes(w)?'on':''}">${w}</button>`).join('')}</div><div class="tg neg" style="margin-top:8px">${NEG.map(w=>`<button data-feel="${w}" class="${a.feel.includes(w)?'on':''}">${w}</button>`).join('')}</div><input data-af="feelFree" value="${esc(a.feelFree||'')}" placeholder="Autre mot…" style="margin-top:10px"></div>`}
  ${ANA.map(c=>`<div class="asec"><h3 style="background:${c.c}">${c.t}</h3>${c.items.map(it=>{const r=a.r[t][it[0]];return`<div class="ar"><span class="l">${it[1]}</span><span class="rt">${[['+','p'],['=','e'],['−','n']].map(([v,cl])=>`<button class="${cl}${r===v?' on':''}" data-rate="${it[0]}" data-v="${v}" aria-label="${it[1]} ${v}">${v}</button>`).join('')}</span></div>`}).join('')}</div>`).join('')}
  <div class="card"><h2>Bilan de l'équipe</h2><div class="kcs">
   <div class="kc" style="background:#dcfce7"><b style="color:#15803d">À conserver</b>${inp('keep',0,'…')}</div>
@@ -603,6 +608,7 @@ document.addEventListener('click',e=>{
  if(!m)return;
  if(b.closest('#anaBox')&&anaClick(b,m))return;
  if(b.dataset.col){m.col[b.dataset.col]=b.dataset.c;save();return renderInfos()}
+ if(b.dataset.mside){if(anaFix(m).mine!==b.dataset.mside)swapSides(m);return renderInfos()}
  if(b.dataset.col2){m.col2[b.dataset.col2]=b.dataset.c;save();return renderInfos()}
  if(b.dataset.jr){m.journee=m.journee===b.dataset.jr?'':b.dataset.jr;save();return renderInfos()}
  if(b.dataset.ck)return clockDo(m,b.dataset.ck);
@@ -663,6 +669,8 @@ async function exportX(ms,name){if(!ms.length)return flash('Aucun match');try{fl
   'Totaux':D.flatMap(m=>['domicile','exterieur'].map(c=>({match_id:m.id,date:m.date,cote:c,equipe:m.equipes[c],...m.totaux[c]})))};
  const wb=XLSX.utils.book_new();for(const k in S)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S[k].length?S[k]:[{info:'aucune donnée'}]),k);XLSX.writeFile(wb,name);flash('Fichier Excel créé')}catch(_){flash('Export impossible')}}
 $$('[data-f]').forEach(i=>i.addEventListener('input',()=>{const m=M();if(m){m[i.dataset.f]=i.value;save()}}));
+$$('[data-tm]').forEach(i=>i.addEventListener('input',()=>{const m=M();if(!m)return;const a=anaFix(m),t=i.dataset.tm==='mine'?a.mine:(a.mine==='D'?'E':'D');m[t==='D'?'home':'away']=i.value;save()}));
+function swapSides(m){const a=anaFix(m),sw=o=>{const x=o.D;o.D=o.E;o.E=x};[m.home,m.away]=[m.away,m.home];sw(m.col);sw(m.col2);sw(m.stats['1']);sw(m.stats['2']);sw(a.r);sw(a.c);for(const e of m.events)e.team=e.team==='D'?'E':'D';a.mine=a.mine==='D'?'E':'D';lastOp=null;save()}
 go(db.view||'matchs');
 }
 </script>
