@@ -128,7 +128,8 @@ input,textarea{font:inherit;font-size:16px;color:var(--tx);background:var(--soft
 .prog .mk{position:absolute;width:12px;height:12px;border-radius:50%;transform:translateX(-50%);border:2px solid var(--acc)}
 .prog .mk.c{border-radius:3px;width:10px;height:13px}
 .prog .lb{position:absolute;top:22px;font:600 10px Inter;color:#3a3a2a;transform:translateX(-50%)}
-.ctl{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto auto;gap:5px}
+.ctl{display:grid;grid-template-columns:48px minmax(0,1fr) 48px auto;gap:6px}
+.spb{min-height:32px;padding:0 13px;border-radius:999px;background:rgba(0,0,0,.1);font:800 13px Inter;color:#0c0c0c}.spb.on{background:#0c0c0c;color:var(--acc)}
 .ctl .sm.spd{background:var(--ink);color:var(--acc)}
 .ctl button{min-height:44px;border-radius:999px;font:700 14px Inter;background:var(--ink);color:#fff;padding:0 10px}
 .ctl .sm{background:rgba(0,0,0,.1);color:var(--ink);font-weight:800}
@@ -310,11 +311,11 @@ const KEY='pageDirectRugby.v1';
 /* Adresse qui reçoit les matchs (laisser vide pour choisir à chaque envoi) */
 const SEND_TO='';
 const CATS=[
- {t:'Discipline',c:'#f59e0b',items:[['fautes','Fautes sifflées'],['enav','En-avants'],['bp','Ballons perdus']]},
+ {t:'Discipline',c:'#f59e0b',items:[['fautes','Fautes sifflées'],['enav','En-avants'],['bp','Ballons perdus'],['gratt','Grattages']]},
  {t:'Touches',c:'#0ea5e9',items:[['t_g','Gagnées'],['t_p','Perdues'],['t_v','Volées'],['t_pen','Pénalités sur touche']]},
  {t:'Mêlées',c:'#c026d3',items:[['m_g','Gagnées'],['m_p','Perdues'],['m_v','Volées'],['m_pen','Pénalités sur mêlée']]},
  {t:'Plaquages',c:'#0d9488',items:[['pl_r','Réussis'],['pl_m','Ratés']]},
- {t:'Autres actions',c:'#64748b',items:[['cp','Coups de pied'],['gratt','Grattages'],['drop','Drops']]}
+ {t:'Autres actions',c:'#64748b',items:[['cp','Coups de pied'],['drop','Drops']]}
 ];
 const LBL={};for(const c of CATS)for(const[k,l]of c.items)LBL[k]=l;
 const ACT={essai:['Essai',5],transfo_ok:['Transfo réussie',2],transfo_ko:['Transfo ratée',0],pen_ok:['Pénalité réussie',3],pen_ko:['Pénalité ratée',0],carton_J:['Carton jaune',0],carton_B:['Carton blanc',0],carton_R:['Carton rouge',0],drop:['Drop',3],gratt:['Grattage',0]};
@@ -384,8 +385,8 @@ function renderHero(){
  if(c.ph==='pre')ctl=`<div class="ctl" style="grid-template-columns:1fr"><button class="main" data-ck="go">▶ Coup d'envoi</button></div>`;
  else if(c.ph==='ht')ctl=`<div class="ctl" style="grid-template-columns:1fr"><button class="main" data-ck="go">▶ Lancer la 2e mi-temps</button></div>`;
  else if(c.ph==='end')ctl=`<div class="ctl" style="grid-template-columns:1fr"><button class="main" data-go="bilan">Voir le bilan →</button></div>`;
- else ctl=`<div class="ctl"><button class="sm" data-ck="m1" aria-label="Retirer une minute">−1'</button>${c.run?'<button data-ck="pause">❚❚ Pause</button>':'<button class="main" data-ck="go">▶ Reprendre</button>'}<button class="sm" data-ck="p1" aria-label="Ajouter une minute">+1'</button>${c.ph==='1'?'<button class="sm" data-ck="to40" aria-label="Revenir à la mi-temps">↺ 40\'</button>':'<button class="sm" data-ck="end">Fin</button>'}<button class="sm${(c.sp||1)>1?' spd':''}" data-ck="sp" aria-label="Vitesse du chrono">×${String(c.sp||1).replace('.',',')}</button></div>`;
- $('#hero').innerHTML=`<div class="hrow"><span class="pill${liveOn?'':' off'}"><i></i>${liveOn?'En direct':st}</span><span class="hcomp">${esc([m.comp,m.journee].filter(Boolean).join(' · '))}</span></div>
+ else ctl=`<div class="ctl"><button class="sm" data-ck="m1" aria-label="Retirer une minute">−1'</button>${c.run?'<button data-ck="pause">❚❚ Pause</button>':'<button class="main" data-ck="go">▶ Reprendre</button>'}<button class="sm" data-ck="p1" aria-label="Ajouter une minute">+1'</button>${c.ph==='1'?'<button class="sm" data-ck="to40" aria-label="Revenir à la mi-temps">↺ 40\'</button>':'<button class="sm" data-ck="end">Fin</button>'}</div>`;
+ $('#hero').innerHTML=`<div class="hrow"><button class="spb${(c.sp||1)>1?' on':''}" data-ck="sp" aria-label="Vitesse du chrono">×${String(c.sp||1).replace('.',',')}</button><span class="hcomp">${esc([m.comp,m.journee].filter(Boolean).join(' · '))}</span></div>
  ${scoreBlock(m,s)}
  <div class="clock" id="clk">${c.ph==='pre'?'00:00':c.ph==='end'?'Fin':fmt(sec)}<small>${st}${c.ph==='1'||c.ph==='2'?' · '+(Math.floor(sec/60)+1)+'e minute':''}</small></div>
  <div class="prog"><div class="tr"></div><div class="fl" id="pfl" style="width:${pct}%"></div><div class="ht"></div>${mk}<span class="lb" style="left:0;transform:none">0'</span><span class="lb" style="left:50%">40'</span><span class="lb" style="left:auto;right:0;transform:none">80'</span></div>
@@ -420,8 +421,8 @@ function renderDirect(){
 function evRow(m,e){return`<div class="ev"><span class="m">${e.min}'</span><span><span class="t"><i style="background:${tdot(m,e.team)}"></i>${esc(tn(m,e.team))}</span><span class="a">${ACT[e.type][0]}</span></span>${e.num?`<span class="n">n°${esc(e.num)}</span>`:'<span></span>'}<button class="ic" data-ev="${esc(e.id)}" aria-label="Modifier"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="ic x" data-del="${esc(e.id)}" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`}
 function renderStats(){
  const m=M();
- $('#chrono').innerHTML=['1','2'].map(h=>{const ev=m.events.filter(e=>e.half===h).sort((a,b)=>a.min-b.min||a.at-b.at);const s=score(m,h);
-  return`<div class="hsep">${HL[h]} · ${s.D}–${s.E}</div>`+(ev.length?ev.map(e=>evRow(m,e)).join(''):'<p class="empty">Aucune action.</p>')}).join('');
+ const ev=[...m.events].sort((a,b)=>b.half-a.half||b.min-a.min||b.at-a.at);
+ $('#chrono').innerHTML=ev.length?ev.map(e=>evRow(m,e)).join(''):'<p class="empty">Aucune action pour l\'instant.</p>';
 }
 function render(){
  const v=db.view;
@@ -468,7 +469,7 @@ $('#shB').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fMin
 
 function addEv(m,d,type,team){const e={id:uid(),half:d.half,min:d.min,team,type,num:d.nums[team]||'',at:Date.now()};m.events.push(e);return e}
 const FLOWS={
- essai:()=>flow('Essai',[{k:'team'},{k:'half'},{k:'min'},{k:'num'},{k:'res',q:'Et la transformation ?',skip:'Pas de transformation'}],d=>{const m=M(),t=d.teams[0],evs=[addEv(m,d,'essai',t)];if(d.res!=='skip')evs.push(addEv(m,{...d,nums:{}},d.res==='ok'?'transfo_ok':'transfo_ko',t));lastOp={k:'ev',evs};return'<b>Essai</b> '+esc(tn(m,t))+(d.res==='ok'?' + transfo ✓':d.res==='ko'?' + transfo ✗':'')}),
+ essai:()=>flow('Essai',[{k:'team'},{k:'half'},{k:'min'},{k:'num'},{k:'res',q:'Et la transformation ?',skip:'Pas de transformation'}],d=>{const m=M(),t=d.teams[0],evs=[addEv(m,d,'essai',t)];if(d.res!=='skip'){const tr=addEv(m,{...d,nums:{}},d.res==='ok'?'transfo_ok':'transfo_ko',t);tr.of=evs[0].id;evs.push(tr)}lastOp={k:'ev',evs};return'<b>Essai</b> '+esc(tn(m,t))+(d.res==='ok'?' + transfo ✓':d.res==='ko'?' + transfo ✗':'')}),
  pen:()=>flow('Pénalité',[{k:'team'},{k:'half'},{k:'min'},{k:'res',q:'Pénalité réussie ou ratée ?'}],d=>{const m=M(),t=d.teams[0];lastOp={k:'ev',evs:[addEv(m,d,d.res==='ok'?'pen_ok':'pen_ko',t)]};return'<b>Pénalité</b> '+esc(tn(m,t))+(d.res==='ok'?' ✓':' ✗')}),
 };
 for(const c of['J','B','R'])FLOWS['carton_'+c]=()=>flow(ACT['carton_'+c][0],[{k:'teams'},{k:'half'},{k:'min'},{k:'num'}],d=>{const m=M();lastOp={k:'ev',evs:d.teams.map(t=>addEv(m,d,'carton_'+c,t))};return'<b>'+ACT['carton_'+c][0]+'</b> · '+d.teams.map(t=>esc(tn(m,t))).join(' + ')});
@@ -486,6 +487,7 @@ function editEv(id){
  $('#shB').innerHTML=`<p class="q">Minute</p><div class="mn"><button data-x="m-">−</button><input id="eMin" type="number" inputmode="numeric" value="${ev.min}" aria-label="Minute"><button data-x="m+">+</button></div>
  <div class="ch" style="margin-bottom:10px">${['D','E'].map(t=>`<button data-t="${t}" style="${tbtn(m,t)};min-height:58px" class="${ev.team===t?'':'off'}">${esc(tn(m,t))}</button>`).join('')}</div>
  <div class="ch" style="margin-bottom:12px"><button data-x="h1" style="background:var(--ink);min-height:58px" class="${ev.half==='1'?'':'off'}">1re MT</button><button data-x="h2" style="background:var(--ink);min-height:58px" class="${ev.half==='2'?'':'off'}">2e MT</button></div>
+ ${/^(transfo|pen)_/.test(ev.type)?`<div class="ch" style="margin-bottom:12px"><button data-x="ok1" class="ok ${ev.type.endsWith('_ok')?'':'off'}" style="min-height:58px">Réussie ✓</button><button data-x="ko1" class="ko ${ev.type.endsWith('_ko')?'':'off'}" style="min-height:58px">Ratée ✗</button></div>`:''}
  ${NUMQ.includes(ev.type)?'<p class="q">Numéro du joueur</p>'+pad(ev.num)+'<button class="btn ghost" data-x="nonum" style="margin-top:8px">Sans numéro</button>':''}
  <div class="row2" style="margin-top:14px"><button class="btn ghost" data-x="del">Supprimer</button><button class="btn" data-x="ok">Valider</button></div>`;
  $('#eMin').onchange=e=>{ev.min=Math.max(0,parseInt(e.target.value)||0);save()}};
@@ -494,11 +496,15 @@ function editEv(id){
   if(b.dataset.t)ev.team=b.dataset.t;else if(b.dataset.n)ev.num=b.dataset.n;
   else if(x==='m-')ev.min=Math.max(0,ev.min-1);else if(x==='m+')ev.min++;
   else if(x==='h1')ev.half='1';else if(x==='h2')ev.half='2';else if(x==='nonum')ev.num='';
-  else if(x==='del'){m.events=m.events.filter(z=>z!==ev);lastOp=null;save();closeSheet();render();flash('Action supprimée');return}
+  else if(x==='del'){delEv(m,ev);lastOp=null;save();closeSheet();render();flash('Action supprimée');return}
+  else if(x==='ok1'||x==='ko1'){const base=ev.type.split('_')[0];ev.type=base+(x==='ok1'?'_ok':'_ko')}
   else if(x==='ok'){save();closeSheet();render();return}
+  for(const z of linked(m,ev)){z.team=ev.team;z.half=ev.half;z.min=ev.min}
   save();draw();render()};
 }
 
+const linked=(m,ev)=>ev.type!=='essai'?[]:m.events.filter(z=>z.type.startsWith('transfo')&&(z.of===ev.id||(!z.of&&z.team===ev.team&&z.half===ev.half&&z.min===ev.min&&Math.abs((z.at||0)-(ev.at||0))<120000)));
+function delEv(m,ev){const L=linked(m,ev);m.events=m.events.filter(z=>z!==ev&&!L.includes(z))}
 /* ---------- bilan ---------- */
 const cnt=(m,t,ty,h)=>m.events.filter(e=>e.team===t&&e.type===ty&&(!h||e.half===h)).length;
 const pct=(a,b)=>b?Math.round(100*a/b):null;
@@ -644,7 +650,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.flow)return FLOWS[b.dataset.flow]();
  if(b.dataset.s)return statFlow(b.dataset.s,b.dataset.t,+b.dataset.d);
  if(b.dataset.ev)return editEv(b.dataset.ev);
- if(b.dataset.del){const ev=m.events.find(z=>z.id===b.dataset.del);if(!ev)return;F={edit:1};openSheet();$('#shBack').style.visibility='hidden';$('#shT').innerHTML='Supprimer ?<small>'+ev.min+"' · "+esc(tn(m,ev.team))+' · '+ACT[ev.type][0]+'</small>';$('#shB').innerHTML='<div class="row2"><button class="btn ghost" data-x="no">Garder</button><button class="btn" data-x="yes">Supprimer</button></div>';$('#shB').onclick=x=>{const v=x.target.closest('button')?.dataset.x;if(v==='yes'){m.events=m.events.filter(z=>z!==ev);save();closeSheet();render();flash('Action supprimée')}else if(v==='no')closeSheet()};return}
+ if(b.dataset.del){const ev=m.events.find(z=>z.id===b.dataset.del);if(!ev)return;F={edit:1};openSheet();$('#shBack').style.visibility='hidden';$('#shT').innerHTML='Supprimer ?<small>'+(ev.type==='essai'&&linked(m,ev).length?'avec sa transformation · ':'')+ev.min+"' · "+esc(tn(m,ev.team))+' · '+ACT[ev.type][0]+'</small>';$('#shB').innerHTML='<div class="row2"><button class="btn ghost" data-x="no">Garder</button><button class="btn" data-x="yes">Supprimer</button></div>';$('#shB').onclick=x=>{const v=x.target.closest('button')?.dataset.x;if(v==='yes'){delEv(m,ev);save();closeSheet();render();flash('Action supprimée')}else if(v==='no')closeSheet()};return}
  if(b.dataset.g){const g=b.dataset.g;OPEN.has(g)?OPEN.delete(g):OPEN.add(g);const y=b.getBoundingClientRect().top;render();const nb=document.querySelector(`[data-g="${CSS.escape(g)}"]`);if(nb)window.scrollBy(0,nb.getBoundingClientRect().top-y);return}
  if(b.id==='undo'&&lastOp){if(lastOp.k==='st'){const o=m.stats[lastOp.h][lastOp.t];o[lastOp.s]=Math.max(0,(o[lastOp.s]||0)-lastOp.d)}else{const ids=lastOp.evs.map(z=>z.id);m.events=m.events.filter(z=>!ids.includes(z.id))}lastOp=null;save();render();return flash('Action annulée')}
  if(b.id==='xOne')return exportX([m],fname(m)+'.xlsx');
