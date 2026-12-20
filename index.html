@@ -491,7 +491,7 @@ for(const c of['J','B','R'])FLOWS['carton_'+c]=()=>flow(ACT['carton_'+c][0],[{k:
 function statFlow(k,t,dir){
  const m=M();
  if(dir<0&&!sv(m,'1',t,k)&&!sv(m,'2',t,k))return flash('Déjà à 0');
- flow(`${dir>0?'+1':'−1'} ${k==='t_p'?'Touche perdue':k==='m_p'?'Mêlée perdue':k==='fautes'?'Faute sifflée':LBL[k]}`,[{k:'half'},...(dir>0&&SUG[k]?[{k:'note',q:{t_p:'Pourquoi la touche est perdue ?',m_p:'Pourquoi la mêlée est perdue ?',fautes:'Quelle faute ?'}[k],sug:SUG[k]}]:[])],d=>{const o=m.stats[d.half][t];if(dir<0&&!(o[k]>0))return'Rien à retirer en '+(d.half==='1'?'1re':'2e')+' MT';o[k]=(o[k]||0)+dir;lastOp={k:'st',s:k,t,h:d.half,d:dir};m.slog=m.slog||[];if(dir>0)m.slog.push({k,t,h:d.half,min:d.min??null,at:Date.now(),note:d.note||''});else{const i=m.slog.map(x=>x.k===k&&x.t===t&&x.h===d.half).lastIndexOf(true);if(i>=0)m.slog.splice(i,1)}return`<b>${dir>0?'+1':'−1'}</b> ${LBL[k]} · ${esc(tn(m,t))}`},{teams:[t]});
+ flow(`${dir>0?'+1':'−1'} ${k==='t_p'?'Touche perdue':k==='m_p'?'Mêlée perdue':k==='fautes'?'Faute sifflée':LBL[k]}`,[{k:'half'},...(dir>0?[{k:'min'}]:[]),...(dir>0&&SUG[k]?[{k:'note',q:{t_p:'Pourquoi la touche est perdue ?',m_p:'Pourquoi la mêlée est perdue ?',fautes:'Quelle faute ?'}[k],sug:SUG[k]}]:[])],d=>{const o=m.stats[d.half][t];if(dir<0&&!(o[k]>0))return'Rien à retirer en '+(d.half==='1'?'1re':'2e')+' MT';o[k]=(o[k]||0)+dir;lastOp={k:'st',s:k,t,h:d.half,d:dir};m.slog=m.slog||[];if(dir>0)m.slog.push({k,t,h:d.half,min:d.min??null,at:Date.now(),note:d.note||''});else{const i=m.slog.map(x=>x.k===k&&x.t===t&&x.h===d.half).lastIndexOf(true);if(i>=0)m.slog.splice(i,1)}return`<b>${dir>0?'+1':'−1'}</b> ${LBL[k]} · ${esc(tn(m,t))}`},{teams:[t]});
 }
 
 function editEv(id){
