@@ -328,7 +328,10 @@ const SUG={
  essai:['Ballon porté','Après touche','Après mêlée','Jeu au large','Contre-attaque','Interception','Jeu au pied','Pick and go','Exploit individuel','Erreur défensive'],
  carton:['Plaquage dangereux','Plaquage haut','Hors-jeu répété','Fautes répétées','Ralentir le ballon','Mêlée écroulée','Geste d\'humeur / bagarre','Contestation','Antijeu'],
  t_p:['Lancer pas droit','Mauvais lancer','Contrée par l\'adversaire','Mauvaise réception','Mauvaise annonce','Mauvais timing','Pénalité contre nous'],
+ fautes:['Hors-jeu','Plaquage haut','Plaquage dangereux','Ne relâche pas le ballon','Joueur au sol','Mains dans le ruck','Entrée sur le côté','Ralentir le ballon','Obstruction','Faute en mêlée','Faute en touche','Contestation'],
  m_p:['Pénalité contre nous','Mêlée reculée','Écroulement','Mauvais talonnage','Introduction pas droite','Ballon perdu (8 / 9)','Mauvaise liaison']};
+const fmtMin=(h,n)=>n==null?'':(h==='1'||h===1)&&n>40?'40+'+(n-40):(h==='2'||h===2)&&n>80?'80+'+(n-80):String(n);
+const PER=h=>(h==='1'||h===1)?'1re mi-temps (0-40)':'2e mi-temps (40-80)';
 const HL={'1':'1re mi-temps','2':'2e mi-temps'};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -424,7 +427,7 @@ function renderDirect(){
  <div class="colh"><span></span>${['D','E'].map(t=>`<span><i style="background:${tdot(m,t)}"></i>${esc(tn(m,t))}</span>`).join('')}</div>
  ${c.items.map(([k,l])=>`<div class="st"><span class="name">${l}</span>${['D','E'].map(t=>{const a=sv(m,'1',t,k),b=sv(m,'2',t,k);return`<div class="ctr" style="--c:${tc(m,t)};--f:${fg(tc(m,t))}"><button class="mi" data-s="${k}" data-t="${t}" data-d="-1" aria-label="${l} ${esc(tn(m,t))} moins">−</button><output><b>${a+b}</b><small>${a} · ${b}</small></output><button class="pl" data-s="${k}" data-t="${t}" data-d="1" aria-label="${l} ${esc(tn(m,t))} plus">+</button></div>`}).join('')}</div>`).join('')}</div>`).join('');
 }
-function evRow(m,e){return`<div class="ev"><span class="m">${e.min}'</span><span><span class="t"><i style="background:${tdot(m,e.team)}"></i>${esc(tn(m,e.team))}</span><span class="a">${ACT[e.type][0]}</span>${e.note?`<span class="a" style="font-style:italic;color:var(--tx);opacity:.8">« ${esc(e.note)} »</span>`:''}</span>${e.num?`<span class="n">n°${esc(e.num)}</span>`:'<span></span>'}<button class="ic" data-ev="${esc(e.id)}" aria-label="Modifier"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="ic x" data-del="${esc(e.id)}" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`}
+function evRow(m,e){return`<div class="ev"><span class="m">${fmtMin(e.half,e.min)}'</span><span><span class="t"><i style="background:${tdot(m,e.team)}"></i>${esc(tn(m,e.team))}</span><span class="a">${ACT[e.type][0]}</span>${e.note?`<span class="a" style="font-style:italic;color:var(--tx);opacity:.8">« ${esc(e.note)} »</span>`:''}</span>${e.num?`<span class="n">n°${esc(e.num)}</span>`:'<span></span>'}<button class="ic" data-ev="${esc(e.id)}" aria-label="Modifier"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="ic x" data-del="${esc(e.id)}" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`}
 function renderStats(){
  const m=M();
  const ev=[...m.events].sort((a,b)=>b.half-a.half||b.min-a.min||b.at-a.at);
@@ -486,7 +489,7 @@ for(const c of['J','B','R'])FLOWS['carton_'+c]=()=>flow(ACT['carton_'+c][0],[{k:
 function statFlow(k,t,dir){
  const m=M();
  if(dir<0&&!sv(m,'1',t,k)&&!sv(m,'2',t,k))return flash('Déjà à 0');
- flow(`${dir>0?'+1':'−1'} ${k==='t_p'?'Touche perdue':k==='m_p'?'Mêlée perdue':LBL[k]}`,[{k:'half'},...(dir>0&&SUG[k]?[{k:'note',q:k==='t_p'?'Pourquoi la touche est perdue ?':'Pourquoi la mêlée est perdue ?',sug:SUG[k]}]:[])],d=>{const o=m.stats[d.half][t];if(dir<0&&!(o[k]>0))return'Rien à retirer en '+(d.half==='1'?'1re':'2e')+' MT';o[k]=(o[k]||0)+dir;lastOp={k:'st',s:k,t,h:d.half,d:dir};m.slog=m.slog||[];if(dir>0)m.slog.push({k,t,h:d.half,min:d.min??null,at:Date.now(),note:d.note||''});else{const i=m.slog.map(x=>x.k===k&&x.t===t&&x.h===d.half).lastIndexOf(true);if(i>=0)m.slog.splice(i,1)}return`<b>${dir>0?'+1':'−1'}</b> ${LBL[k]} · ${esc(tn(m,t))}`},{teams:[t]});
+ flow(`${dir>0?'+1':'−1'} ${k==='t_p'?'Touche perdue':k==='m_p'?'Mêlée perdue':k==='fautes'?'Faute sifflée':LBL[k]}`,[{k:'half'},...(dir>0&&SUG[k]?[{k:'note',q:{t_p:'Pourquoi la touche est perdue ?',m_p:'Pourquoi la mêlée est perdue ?',fautes:'Quelle faute ?'}[k],sug:SUG[k]}]:[])],d=>{const o=m.stats[d.half][t];if(dir<0&&!(o[k]>0))return'Rien à retirer en '+(d.half==='1'?'1re':'2e')+' MT';o[k]=(o[k]||0)+dir;lastOp={k:'st',s:k,t,h:d.half,d:dir};m.slog=m.slog||[];if(dir>0)m.slog.push({k,t,h:d.half,min:d.min??null,at:Date.now(),note:d.note||''});else{const i=m.slog.map(x=>x.k===k&&x.t===t&&x.h===d.half).lastIndexOf(true);if(i>=0)m.slog.splice(i,1)}return`<b>${dir>0?'+1':'−1'}</b> ${LBL[k]} · ${esc(tn(m,t))}`},{teams:[t]});
 }
 
 function editEv(id){
@@ -672,7 +675,7 @@ document.addEventListener('click',e=>{
 function copyTxt(t,ok){try{navigator.clipboard.writeText(t).then(()=>flash(ok),()=>flash('Copie impossible'))}catch(_){flash('Copie impossible')}}
 function bilanTxt(m){
  const s=score(m),L=[`${tn(m,'D')} ${s.D} – ${s.E} ${tn(m,'E')}`,[m.date,m.comp,m.journee].filter(Boolean).join(' · '),m.source?'Source : '+m.source:'',m.by?'Stats : '+m.by:'',''];
- for(const h of['1','2']){L.push(HL[h].toUpperCase());for(const e of m.events.filter(z=>z.half===h).sort((a,b)=>a.min-b.min))L.push(`${e.min}' ${tn(m,e.team)} ${ACT[e.type][0]}${e.num?' N°'+e.num:''}${e.note?' — '+e.note:''}`);
+ for(const h of['1','2']){L.push(HL[h].toUpperCase());for(const e of m.events.filter(z=>z.half===h).sort((a,b)=>a.min-b.min))L.push(`${fmtMin(e.half,e.min)}' ${tn(m,e.team)} ${ACT[e.type][0]}${e.num?' N°'+e.num:''}${e.note?' — '+e.note:''}`);
   for(const c of CATS)for(const[k,l]of c.items)L.push(`${c.t} – ${l} : ${tn(m,'D')} ${sv(m,h,'D',k)} / ${tn(m,'E')} ${sv(m,h,'E',k)}`);L.push('')}
  return L.join('\n');
 }
@@ -680,17 +683,17 @@ const fname=m=>('rugby_'+m.date+'_'+tn(m,'D')+'_'+tn(m,'E')).replace(/[^\p{L}\d_
 function dataFor(ms){
  const cote=t=>t==='D'?'domicile':'exterieur';
  return{format:'page-direct-rugby',version:3,exporte_le:new Date().toISOString(),
-  lecture:{points:{essai:5,transformation_reussie:2,penalite_reussie:3,drop:3},cote:'domicile = équipe D, exterieur = équipe E',mi_temps:'1 = première mi-temps, 2 = seconde mi-temps',minute:'minute du match (chrono ou saisie) ; dans stats_minute_par_minute, null = notée sans chrono'},
+  lecture:{points:{essai:5,transformation_reussie:2,penalite_reussie:3,drop:3},cote:'domicile = équipe D, exterieur = équipe E',mi_temps:'1 = première mi-temps, 2 = seconde mi-temps',minute:'minute du match : 1re mi-temps 0 à 40 (40+n = temps additionnel), 2e mi-temps 41 à 80 (80+n = temps additionnel) ; null = notée sans chrono',periode:'chaque ligne indique sa mi-temps'},
   matchs:ms.map(m=>{const sc=h=>{const s=score(m,h);return{domicile:s.D,exterieur:s.E}};
    const tot=t=>{const o={points:score(m)[t]};for(const k of EVK)o[ACT[k][0]]=cnt(m,t,k);for(const c of CATS)for(const[k,l]of c.items)o[c.t+' - '+l]=sv(m,'1',t,k)+sv(m,'2',t,k);return o};
    return{id:m.id,date:m.date,competition:m.comp,journee:m.journee,source_video:m.source||'',saisi_par:m.by||'',equipes:{domicile:tn(m,'D'),exterieur:tn(m,'E')},
     score:{final:sc(),mi_temps_1:sc('1'),mi_temps_2:sc('2')},
     totaux:{domicile:tot('D'),exterieur:tot('E')},
-    actions:[...m.events].filter(e=>EVK.includes(e.type)).sort((a,b)=>a.half-b.half||a.min-b.min).map(e=>({mi_temps:+e.half,minute:e.min,equipe:tn(m,e.team),cote:cote(e.team),action:e.type,libelle:ACT[e.type][0],points:ACT[e.type][1],numero_joueur:e.num?+e.num:null,description:e.note||''})),
+    actions:[...m.events].filter(e=>EVK.includes(e.type)).sort((a,b)=>a.half-b.half||a.min-b.min).map(e=>({periode:PER(e.half),mi_temps:+e.half,minute:e.min,minute_affichee:fmtMin(e.half,e.min),equipe:tn(m,e.team),cote:cote(e.team),action:e.type,libelle:ACT[e.type][0],points:ACT[e.type][1],numero_joueur:e.num?+e.num:null,description:e.note||''})),
     analyse:(()=>{const a=anaFix(m),side=x=>x==='D'?'domicile':'exterieur',ev=t=>{const o={};for(const c of ANA)for(const it of c.items){const k=it[0],r=a.r[t][k];const v={categorie:c.t,critere:it[1],evaluation:r==='+'?'point fort':r==='='?'niveau correct':r==='−'?'point faible':null};if(it[2]==='m'){v.reussis=a.c[t][k+'_ok']||0;v.rates=a.c[t][k+'_ko']||0}if(it[2]==='m1')v.nombre=a.c[t][k]||0;o[k]=v}return o};
      return{mon_equipe:tn(m,a.mine),cote_mon_equipe:side(a.mine),objectif:a.obj||'',objectif_respecte:a.objOk??null,ressenti:[...a.feel,...(a.feelFree?[a.feelFree]:[])],evaluation_mon_equipe:ev(a.mine),evaluation_adversaire:ev(a.mine==='D'?'E':'D'),a_conserver:a.keep.filter(Boolean),a_changer:a.change.filter(Boolean),a_arreter:a.stop.filter(Boolean),notes_match_retour:a.notes||''}})(),
-    stats_minute_par_minute:(m.slog||[]).slice().sort((a,b)=>a.h-b.h||(a.min??999)-(b.min??999)||a.at-b.at).map(x=>({mi_temps:+x.h,minute:x.min,equipe:tn(m,x.t),cote:cote(x.t),categorie:(CATS.find(c=>c.items.some(i=>i[0]===x.k))||{}).t,statistique:LBL[x.k],explication:x.note||'',heure_saisie:new Date(x.at).toTimeString().slice(0,8)})),
-    statistiques:['1','2'].flatMap(h=>['D','E'].flatMap(t=>CATS.flatMap(c=>c.items.map(([k,l])=>({mi_temps:+h,equipe:tn(m,t),cote:cote(t),categorie:c.t,statistique:l,valeur:sv(m,h,t,k)})))))}})}
+    stats_minute_par_minute:(m.slog||[]).slice().sort((a,b)=>a.h-b.h||(a.min??999)-(b.min??999)||a.at-b.at).map(x=>({periode:PER(x.h),mi_temps:+x.h,minute:x.min,minute_affichee:fmtMin(x.h,x.min),equipe:tn(m,x.t),cote:cote(x.t),categorie:(CATS.find(c=>c.items.some(i=>i[0]===x.k))||{}).t,statistique:LBL[x.k],explication:x.note||'',heure_saisie:new Date(x.at).toTimeString().slice(0,8)})),
+    statistiques:['1','2'].flatMap(h=>['D','E'].flatMap(t=>CATS.flatMap(c=>c.items.map(([k,l])=>({periode:PER(h),mi_temps:+h,equipe:tn(m,t),cote:cote(t),categorie:c.t,statistique:l,valeur:sv(m,h,t,k)})))))}})}
 }
 function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 function dlJSON(ms,name){if(!ms.length)return flash('Aucun match');try{dl(new Blob([JSON.stringify(dataFor(ms),null,1)],{type:'application/json'}),name);flash('Fichier créé')}catch(_){flash('Export impossible')}}
