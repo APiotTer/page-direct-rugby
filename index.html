@@ -362,6 +362,8 @@ const secs=c=>c.acc+(c.run?(Date.now()-c.run)/1000*(c.sp||1):0);
 const matchSec=m=>{const c=m.clock;return c.ph==='2'?2400+secs(c):c.ph==='ht'?2400:c.ph==='end'?4800:c.ph==='1'?secs(c):0};
 const live=m=>{const c=m.clock;if(c.ph!=='1'&&c.ph!=='2')return null;return{half:c.ph,min:Math.floor(matchSec(m)/60)+1}};
 const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function autoStop(m){const c=m.clock;if(!c.run||(c.ph!=='1'&&c.ph!=='2'))return false;c.st=c.st||{};if(c.st[c.ph]||secs(c)<2400)return false;
+ c.acc=2400;c.run=null;c.st[c.ph]=1;save();buzz([60,40,60]);flash(c.ph==='1'?'<b>40\'</b> : chrono en pause. Reprendre = temps additionnel':'<b>80\'</b> : chrono en pause. Reprendre = temps additionnel');return true}
 function clockDo(m,a){const c=m.clock,now=Date.now();
  if(a==='go'){if(c.ph==='pre'){c.ph='1';c.acc=0}else if(c.ph==='ht'){c.ph='2';c.acc=0}c.run=now}
  else if(a==='pause'){c.acc=secs(c);c.run=null}
@@ -385,7 +387,7 @@ function go(v){
 }
 function scoreBlock(m,s){return`<div class="sc"><div class="tm"><i style="background:${tdot(m,'D')}"></i>${esc(tn(m,'D'))}</div><div class="n">${s.D} – ${s.E}</div><div class="tm"><i style="background:${tdot(m,'E')}"></i>${esc(tn(m,'E'))}</div></div>`}
 function renderHero(){
- const m=M();if(!m||db.view!=='direct')return;const c=m.clock,s=score(m),sec=matchSec(m);
+ const m=M();if(!m||db.view!=='direct')return;autoStop(m);const c=m.clock,s=score(m),sec=matchSec(m);
  const st={pre:'Avant-match',ht:'Mi-temps',end:'Terminé','1':'1re mi-temps','2':'2e mi-temps'}[c.ph];
  const liveOn=(c.ph==='1'||c.ph==='2')&&c.run;
  const pct=Math.min(100,100*sec/4800);
@@ -397,11 +399,11 @@ function renderHero(){
  else ctl=`<div class="ctl"><button class="sm" data-ck="m1" aria-label="Retirer une minute">−1'</button>${c.run?'<button data-ck="pause">❚❚ Pause</button>':'<button class="main" data-ck="go">▶ Reprendre</button>'}<button class="sm" data-ck="p1" aria-label="Ajouter une minute">+1'</button>${c.ph==='1'?'<button class="sm" data-ck="to40" aria-label="Revenir à la mi-temps">↺ 40\'</button>':'<button class="sm" data-ck="end">Fin</button>'}</div>`;
  $('#hero').innerHTML=`<div class="hrow"><button class="spb${(c.sp||1)>1?' on':''}" data-ck="sp" aria-label="Vitesse du chrono">×${String(c.sp||1).replace('.',',')}</button><span class="hcomp">${esc([m.comp,m.journee].filter(Boolean).join(' · '))}</span></div>
  ${scoreBlock(m,s)}
- <div class="clock" id="clk">${c.ph==='pre'?'00:00':c.ph==='end'?'Fin':fmt(sec)}<small>${st}${c.ph==='1'||c.ph==='2'?' · '+(Math.floor(sec/60)+1)+'e minute':''}</small></div>
+ <div class="clock" id="clk">${c.ph==='pre'?'00:00':c.ph==='end'?'Fin':fmt(sec)}<small>${st}${c.ph==='1'||c.ph==='2'?' · '+fmtMin(c.ph,Math.floor(sec/60)+1)+'\'':''}</small></div>
  <div class="prog"><div class="tr"></div><div class="fl" id="pfl" style="width:${pct}%"></div><div class="ht"></div>${mk}<span class="lb" style="left:0;transform:none">0'</span><span class="lb" style="left:50%">40'</span><span class="lb" style="left:auto;right:0;transform:none">80'</span></div>
  ${ctl}`;
 }
-setInterval(()=>{const m=M();if(!m||db.view!=='direct'||!m.clock.run)return;const sec=matchSec(m),k=$('#clk');if(!k)return;k.firstChild.nodeValue=fmt(sec);const f=$('#pfl');if(f)f.style.width=Math.min(100,100*sec/4800)+'%';const sm=k.querySelector('small');if(sm)sm.textContent=(m.clock.ph==='1'?'1re':'2e')+' mi-temps · '+(Math.floor(sec/60)+1)+'e minute'},250);
+setInterval(()=>{const m=M();if(m&&autoStop(m)&&db.view==='direct')return renderHero();if(!m||db.view!=='direct'||!m.clock.run)return;const sec=matchSec(m),k=$('#clk');if(!k)return;k.firstChild.nodeValue=fmt(sec);const f=$('#pfl');if(f)f.style.width=Math.min(100,100*sec/4800)+'%';const sm=k.querySelector('small');if(sm)sm.textContent=(m.clock.ph==='1'?'1re':'2e')+' mi-temps · '+fmtMin(m.clock.ph,Math.floor(sec/60)+1)+'\''},250);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderHero()});
 
 function renderThm(){const d=document.documentElement.dataset.th==='dark';$$('#thm button').forEach(b=>b.classList.toggle('on',(b.dataset.th==='dark')===d));const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=d?'#0b0b0b':'#0c0c0c'}
