@@ -229,6 +229,7 @@ input,textarea{font:inherit;font-size:16px;color:var(--tx);background:var(--soft
 .seg button{min-height:44px;border-radius:999px;font:800 15px "Inter Tight";overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 10px}
 .seg button.on{background:var(--ink);color:var(--acc)}
 .tg{display:flex;flex-wrap:wrap;gap:6px}
+.tg button.on{background:var(--ink);color:var(--acc)}
 .tg button{padding:9px 13px;border-radius:999px;background:var(--soft);font:700 13px Inter;border:2px solid transparent}
 .tg.pos button{background:#e7f8ec;color:#166534}.tg.pos button.on{background:#16a34a;color:#fff}
 .tg.neg button{background:#fdecec;color:#991b1b}.tg.neg button.on{background:#dc2626;color:#fff}
@@ -323,6 +324,11 @@ const EVK=['essai','transfo_ok','transfo_ko','pen_ok','pen_ko','carton_J','carto
 const NUMQ=['essai','carton_J','carton_B','carton_R'];
 const PAL=['#1d4ed8','#f3efe6','#dc2626','#facc15','#0c0c0c','#16a34a','#8a8f98','#ec4899'];
 const PALN={'#1d4ed8':'Bleu','#f3efe6':'Blanc','#dc2626':'Rouge','#facc15':'Jaune','#0c0c0c':'Noir','#16a34a':'Vert','#8a8f98':'Gris','#ec4899':'Rose'};
+const SUG={
+ essai:['Ballon porté','Après touche','Après mêlée','Jeu au large','Contre-attaque','Interception','Jeu au pied','Pick and go','Exploit individuel','Erreur défensive'],
+ carton:['Plaquage dangereux','Plaquage haut','Hors-jeu répété','Fautes répétées','Ralentir le ballon','Mêlée écroulée','Geste d\'humeur / bagarre','Contestation','Antijeu'],
+ t_p:['Lancer pas droit','Mauvais lancer','Contrée par l\'adversaire','Mauvaise réception','Mauvaise annonce','Mauvais timing','Pénalité contre nous'],
+ m_p:['Pénalité contre nous','Mêlée reculée','Écroulement','Mauvais talonnage','Introduction pas droite','Ballon perdu (8 / 9)','Mauvaise liaison']};
 const HL={'1':'1re mi-temps','2':'2e mi-temps'};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -450,7 +456,7 @@ function drawStep(){
  else if(s.k==='min'){if(d.min==null)d.min=m.lastMin[d.half]??(d.half==='2'?41:1);h=`<p class="q">À quelle minute ?</p><div class="mn"><button data-x="m-">−</button><input id="fMin" type="number" inputmode="numeric" value="${d.min}" aria-label="Minute"><button data-x="m+">+</button></div><button class="btn" id="okM">Valider</button>`}
  else if(s.k==='num'){const t=d.teams[F.j];h=`<p class="q">Numéro du joueur · <b style="color:${tc(m,t)}">${esc(tn(m,t))}</b></p>${pad(d.nums[t])}<button class="btn ghost" data-v="" style="margin-top:10px">Sans numéro</button>`}
  else if(s.k==='res')h=`<p class="q">${s.q}</p><div class="ch"><button data-v="ok" class="ok">Réussie ✓</button><button data-v="ko" class="ko">Ratée ✗</button></div>${s.skip?`<button class="btn ghost" data-v="skip" style="margin-top:10px">${s.skip}</button>`:''}`;
- else if(s.k==='note')h=`<p class="q">Comment l'essai a-t-il été marqué ? (facultatif)</p><textarea id="fNote" rows="4" placeholder="Ex. ballon porté après touche à 5 m, 3e temps de jeu, relance du fond…">${esc(d.note||'')}</textarea><div class="row2" style="margin-top:10px"><button class="btn ghost" id="skN">Passer</button><button class="btn" id="okN">Valider</button></div>`;
+ else if(s.k==='note')h=`<p class="q">${s.q}</p><button class="btn ghost" id="skN">✓ Normal, rien à signaler</button><p class="q" style="margin:14px 0 8px">… ou explique ce qui s'est passé :</p><div class="tg">${(s.sug||[]).map(w=>`<button data-tag="${esc(w)}" class="${(d.tags||[]).includes(w)?'on':''}">${esc(w)}</button>`).join('')}</div><textarea id="fNote" rows="3" style="margin-top:10px" placeholder="Précise si besoin (joueur, zone, contexte…)">${esc(d.txt||'')}</textarea><button class="btn" id="okN" style="margin-top:10px">Valider l'explication</button>`;
  $('#shB').innerHTML=h;
 }
 function next(){F.i++;F.j=0;drawStep()}
@@ -465,21 +471,22 @@ $('#shB').addEventListener('click',e=>{
  else if(s.k==='min'){const i=$('#fMin');d.min=Math.max(0,parseInt(i.value)||0);if(b.dataset.x==='m-'){d.min=Math.max(0,d.min-1);i.value=d.min}else if(b.dataset.x==='m+'){d.min++;i.value=d.min}else if(b.id==='okM'){M().lastMin[d.half]=d.min;next()}}
  else if(s.k==='num'&&('n' in b.dataset||'v' in b.dataset)){d.nums[d.teams[F.j]]=b.dataset.n||'';if(F.j<d.teams.length-1){F.j++;drawStep()}else next()}
  else if(s.k==='res'&&b.dataset.v){d.res=b.dataset.v;next()}
- else if(s.k==='note'&&(b.id==='okN'||b.id==='skN')){d.note=b.id==='okN'?$('#fNote').value.trim():'';next()}
+ else if(s.k==='note'&&b.dataset.tag){d.txt=$('#fNote').value;const w=b.dataset.tag;d.tags=d.tags||[];d.tags=d.tags.includes(w)?d.tags.filter(x=>x!==w):[...d.tags,w];drawStep()}
+ else if(s.k==='note'&&(b.id==='okN'||b.id==='skN')){d.note=b.id==='okN'?[...(d.tags||[]),$('#fNote').value.trim()].filter(Boolean).join(' · '):'';next()}
 });
 $('#shB').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fMin'){e.preventDefault();$('#okM').click()}});
 
 function addEv(m,d,type,team){const e={id:uid(),half:d.half,min:d.min,team,type,num:d.nums[team]||'',at:Date.now()};m.events.push(e);return e}
 const FLOWS={
- essai:()=>flow('Essai',[{k:'team'},{k:'half'},{k:'min'},{k:'num'},{k:'res',q:'Et la transformation ?',skip:'Pas de transformation'},{k:'note'}],d=>{const m=M(),t=d.teams[0],evs=[addEv(m,d,'essai',t)];if(d.note)evs[0].note=d.note;if(d.res!=='skip'){const tr=addEv(m,{...d,nums:{}},d.res==='ok'?'transfo_ok':'transfo_ko',t);tr.of=evs[0].id;evs.push(tr)}lastOp={k:'ev',evs};return'<b>Essai</b> '+esc(tn(m,t))+(d.res==='ok'?' + transfo ✓':d.res==='ko'?' + transfo ✗':'')}),
+ essai:()=>flow('Essai',[{k:'team'},{k:'half'},{k:'min'},{k:'num'},{k:'res',q:'Et la transformation ?',skip:'Pas de transformation'},{k:'note',q:'Comment l\'essai a-t-il été marqué ?',sug:SUG.essai}],d=>{const m=M(),t=d.teams[0],evs=[addEv(m,d,'essai',t)];if(d.note)evs[0].note=d.note;if(d.res!=='skip'){const tr=addEv(m,{...d,nums:{}},d.res==='ok'?'transfo_ok':'transfo_ko',t);tr.of=evs[0].id;evs.push(tr)}lastOp={k:'ev',evs};return'<b>Essai</b> '+esc(tn(m,t))+(d.res==='ok'?' + transfo ✓':d.res==='ko'?' + transfo ✗':'')}),
  pen:()=>flow('Pénalité',[{k:'team'},{k:'half'},{k:'min'},{k:'res',q:'Pénalité réussie ou ratée ?'}],d=>{const m=M(),t=d.teams[0];lastOp={k:'ev',evs:[addEv(m,d,d.res==='ok'?'pen_ok':'pen_ko',t)]};return'<b>Pénalité</b> '+esc(tn(m,t))+(d.res==='ok'?' ✓':' ✗')}),
 };
-for(const c of['J','B','R'])FLOWS['carton_'+c]=()=>flow(ACT['carton_'+c][0],[{k:'teams'},{k:'half'},{k:'min'},{k:'num'}],d=>{const m=M();lastOp={k:'ev',evs:d.teams.map(t=>addEv(m,d,'carton_'+c,t))};return'<b>'+ACT['carton_'+c][0]+'</b> · '+d.teams.map(t=>esc(tn(m,t))).join(' + ')});
+for(const c of['J','B','R'])FLOWS['carton_'+c]=()=>flow(ACT['carton_'+c][0],[{k:'teams'},{k:'half'},{k:'min'},{k:'num'},{k:'note',q:'Pourquoi ce carton ?',sug:SUG.carton}],d=>{const m=M();lastOp={k:'ev',evs:d.teams.map(t=>{const e=addEv(m,d,'carton_'+c,t);if(d.note)e.note=d.note;return e})};return'<b>'+ACT['carton_'+c][0]+'</b> · '+d.teams.map(t=>esc(tn(m,t))).join(' + ')});
 
 function statFlow(k,t,dir){
  const m=M();
  if(dir<0&&!sv(m,'1',t,k)&&!sv(m,'2',t,k))return flash('Déjà à 0');
- flow(`${dir>0?'+1':'−1'} ${LBL[k]}`,[{k:'half'}],d=>{const o=m.stats[d.half][t];if(dir<0&&!(o[k]>0))return'Rien à retirer en '+(d.half==='1'?'1re':'2e')+' MT';o[k]=(o[k]||0)+dir;lastOp={k:'st',s:k,t,h:d.half,d:dir};m.slog=m.slog||[];if(dir>0)m.slog.push({k,t,h:d.half,min:d.min??null,at:Date.now()});else{const i=m.slog.map(x=>x.k===k&&x.t===t&&x.h===d.half).lastIndexOf(true);if(i>=0)m.slog.splice(i,1)}return`<b>${dir>0?'+1':'−1'}</b> ${LBL[k]} · ${esc(tn(m,t))}`},{teams:[t]});
+ flow(`${dir>0?'+1':'−1'} ${k==='t_p'?'Touche perdue':k==='m_p'?'Mêlée perdue':LBL[k]}`,[{k:'half'},...(dir>0&&SUG[k]?[{k:'note',q:k==='t_p'?'Pourquoi la touche est perdue ?':'Pourquoi la mêlée est perdue ?',sug:SUG[k]}]:[])],d=>{const o=m.stats[d.half][t];if(dir<0&&!(o[k]>0))return'Rien à retirer en '+(d.half==='1'?'1re':'2e')+' MT';o[k]=(o[k]||0)+dir;lastOp={k:'st',s:k,t,h:d.half,d:dir};m.slog=m.slog||[];if(dir>0)m.slog.push({k,t,h:d.half,min:d.min??null,at:Date.now(),note:d.note||''});else{const i=m.slog.map(x=>x.k===k&&x.t===t&&x.h===d.half).lastIndexOf(true);if(i>=0)m.slog.splice(i,1)}return`<b>${dir>0?'+1':'−1'}</b> ${LBL[k]} · ${esc(tn(m,t))}`},{teams:[t]});
 }
 
 function editEv(id){
@@ -489,7 +496,7 @@ function editEv(id){
  $('#shB').innerHTML=`<p class="q">Minute</p><div class="mn"><button data-x="m-">−</button><input id="eMin" type="number" inputmode="numeric" value="${ev.min}" aria-label="Minute"><button data-x="m+">+</button></div>
  <div class="ch" style="margin-bottom:10px">${['D','E'].map(t=>`<button data-t="${t}" style="${tbtn(m,t)};min-height:58px" class="${ev.team===t?'':'off'}">${esc(tn(m,t))}</button>`).join('')}</div>
  <div class="ch" style="margin-bottom:12px"><button data-x="h1" style="background:var(--ink);min-height:58px" class="${ev.half==='1'?'':'off'}">1re MT</button><button data-x="h2" style="background:var(--ink);min-height:58px" class="${ev.half==='2'?'':'off'}">2e MT</button></div>
- ${ev.type==='essai'?`<p class="q">Description de l'essai</p><textarea id="eNote" rows="3" style="margin-bottom:12px" placeholder="Comment l'essai a été marqué…">${esc(ev.note||'')}</textarea>`:''}
+ ${NUMQ.includes(ev.type)?`<p class="q">${ev.type==='essai'?'Description de l\'essai':'Explication du carton'}</p><textarea id="eNote" rows="3" style="margin-bottom:12px" placeholder="Comment l'essai a été marqué…">${esc(ev.note||'')}</textarea>`:''}
  ${/^(transfo|pen)_/.test(ev.type)?`<div class="ch" style="margin-bottom:12px"><button data-x="ok1" class="ok ${ev.type.endsWith('_ok')?'':'off'}" style="min-height:58px">Réussie ✓</button><button data-x="ko1" class="ko ${ev.type.endsWith('_ko')?'':'off'}" style="min-height:58px">Ratée ✗</button></div>`:''}
  ${NUMQ.includes(ev.type)?'<p class="q">Numéro du joueur</p>'+pad(ev.num)+'<button class="btn ghost" data-x="nonum" style="margin-top:8px">Sans numéro</button>':''}
  <div class="row2" style="margin-top:14px"><button class="btn ghost" data-x="del">Supprimer</button><button class="btn" data-x="ok">Valider</button></div>`;
@@ -682,7 +689,7 @@ function dataFor(ms){
     actions:[...m.events].filter(e=>EVK.includes(e.type)).sort((a,b)=>a.half-b.half||a.min-b.min).map(e=>({mi_temps:+e.half,minute:e.min,equipe:tn(m,e.team),cote:cote(e.team),action:e.type,libelle:ACT[e.type][0],points:ACT[e.type][1],numero_joueur:e.num?+e.num:null,description:e.note||''})),
     analyse:(()=>{const a=anaFix(m),side=x=>x==='D'?'domicile':'exterieur',ev=t=>{const o={};for(const c of ANA)for(const it of c.items){const k=it[0],r=a.r[t][k];const v={categorie:c.t,critere:it[1],evaluation:r==='+'?'point fort':r==='='?'niveau correct':r==='−'?'point faible':null};if(it[2]==='m'){v.reussis=a.c[t][k+'_ok']||0;v.rates=a.c[t][k+'_ko']||0}if(it[2]==='m1')v.nombre=a.c[t][k]||0;o[k]=v}return o};
      return{mon_equipe:tn(m,a.mine),cote_mon_equipe:side(a.mine),objectif:a.obj||'',objectif_respecte:a.objOk??null,ressenti:[...a.feel,...(a.feelFree?[a.feelFree]:[])],evaluation_mon_equipe:ev(a.mine),evaluation_adversaire:ev(a.mine==='D'?'E':'D'),a_conserver:a.keep.filter(Boolean),a_changer:a.change.filter(Boolean),a_arreter:a.stop.filter(Boolean),notes_match_retour:a.notes||''}})(),
-    stats_minute_par_minute:(m.slog||[]).slice().sort((a,b)=>a.h-b.h||(a.min??999)-(b.min??999)||a.at-b.at).map(x=>({mi_temps:+x.h,minute:x.min,equipe:tn(m,x.t),cote:cote(x.t),categorie:(CATS.find(c=>c.items.some(i=>i[0]===x.k))||{}).t,statistique:LBL[x.k],heure_saisie:new Date(x.at).toTimeString().slice(0,8)})),
+    stats_minute_par_minute:(m.slog||[]).slice().sort((a,b)=>a.h-b.h||(a.min??999)-(b.min??999)||a.at-b.at).map(x=>({mi_temps:+x.h,minute:x.min,equipe:tn(m,x.t),cote:cote(x.t),categorie:(CATS.find(c=>c.items.some(i=>i[0]===x.k))||{}).t,statistique:LBL[x.k],explication:x.note||'',heure_saisie:new Date(x.at).toTimeString().slice(0,8)})),
     statistiques:['1','2'].flatMap(h=>['D','E'].flatMap(t=>CATS.flatMap(c=>c.items.map(([k,l])=>({mi_temps:+h,equipe:tn(m,t),cote:cote(t),categorie:c.t,statistique:l,valeur:sv(m,h,t,k)})))))}})}
 }
 function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
