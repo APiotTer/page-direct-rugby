@@ -1,0 +1,60 @@
+# Installateur du lanceur Reel TRACE
+$ErrorActionPreference = 'Stop'
+$base = 'https://apiotter.github.io/page-direct-rugby/lanceur'
+Write-Host ''
+Write-Host '=== Installation du lanceur Reel TRACE ===' -ForegroundColor Yellow
+
+# 1. Dossier du projet "Assistant montage"
+Write-Host 'Recherche du dossier "Assistant montage"...'
+$found = @()
+$tops = Get-ChildItem -LiteralPath $env:USERPROFILE -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne 'AppData' -and -not $_.Name.StartsWith('.') }
+foreach($t in $tops){
+  if($t.Name -like 'Assistant montage*'){ $found += $t }
+  $found += Get-ChildItem -LiteralPath $t.FullName -Directory -Recurse -Depth 6 -Filter 'Assistant montage*' -ErrorAction SilentlyContinue
+}
+foreach($d in (Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Root -and $_.Root -ne ($env:SystemDrive + '\') })){
+  $found += Get-ChildItem -LiteralPath $d.Root -Directory -Recurse -Depth 4 -Filter 'Assistant montage*' -ErrorAction SilentlyContinue
+}
+$found = @($found | Sort-Object FullName -Unique)
+if($found.Count -eq 1){ $Projet = $found[0].FullName }
+elseif($found.Count -gt 1){
+  Write-Host 'Plusieurs dossiers trouves :'
+  for($i=0; $i -lt $found.Count; $i++){ Write-Host ("  {0}. {1}" -f ($i+1),$found[$i].FullName) }
+  $n = Read-Host 'Tape le numero du bon dossier'
+  $Projet = $found[[int]$n - 1].FullName
+} else {
+  $Projet = (Read-Host 'Dossier introuvable. Colle son chemin (clic droit sur le dossier > Copier en tant que chemin d acces)').Trim([char]34,[char]32)
+}
+if(-not (Test-Path -LiteralPath $Projet)){ throw "Dossier introuvable : $Projet" }
+Write-Host "Dossier du projet : $Projet" -ForegroundColor Green
+
+# 2. Claude Code en ligne de commande
+$cl = (Get-Command claude -ErrorAction SilentlyContinue).Source
+if(-not $cl -and (Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.local\bin\claude.exe'))){ $cl = Join-Path $env:USERPROFILE '.local\bin\claude.exe' }
+$nouveau = $false
+if($cl){ Write-Host "Claude Code (ligne de commande) : OK" -ForegroundColor Green }
+else {
+  Write-Host 'Claude Code en ligne de commande est absent : installation officielle...' -ForegroundColor Yellow
+  Invoke-RestMethod https://claude.ai/install.ps1 | Invoke-Expression
+  $nouveau = $true
+}
+
+# 3. Lanceur + demarrage automatique avec Windows
+$ps1 = Join-Path $Projet 'lanceur-reel.ps1'
+Invoke-WebRequest -UseBasicParsing -Uri "$base/lanceur-reel.ps1" -OutFile $ps1
+Unblock-File -LiteralPath $ps1 -ErrorAction SilentlyContinue
+$lnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'Lanceur Reel TRACE.lnk'
+$ws = New-Object -ComObject WScript.Shell
+$s = $ws.CreateShortcut($lnk)
+$s.TargetPath = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
+$s.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$ps1`""
+$s.WorkingDirectory = $Projet
+$s.Save()
+Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*lanceur-reel.ps1*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+Start-Process $s.TargetPath -ArgumentList $s.Arguments -WindowStyle Hidden
+Write-Host 'Lanceur installe et demarre. Il redemarrera tout seul avec Windows.' -ForegroundColor Green
+
+Write-Host ''
+if($nouveau){ Write-Host 'DERNIERE ETAPE : ouvre un NOUVEAU PowerShell, tape  claude  puis Entree, et connecte-toi a ton compte Claude (une seule fois).' -ForegroundColor Yellow }
+Write-Host 'Dans l appli sur le PC : onglet Matchs > coche "Lanceur automatique installe sur ce PC".' -ForegroundColor Yellow
+Write-Host 'Termine.' -ForegroundColor Green
