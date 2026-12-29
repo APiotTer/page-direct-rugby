@@ -80,6 +80,8 @@ input,textarea{font:inherit;font-size:16px;color:var(--tx);background:var(--soft
   <h2>Exports et sauvegarde</h2>
   <button class="btn" id="sAll" style="margin-bottom:8px">Envoyer tous les matchs</button>
   <div class="row2"><button class="btn ghost" id="jAll">Fichier Claude</button><button class="btn ghost" id="xAll">Excel</button></div>
+  <button class="btn" id="rFile" style="margin-top:8px">🎬 Créer un Reel depuis un fichier</button><input type="file" id="rIn" accept=".json,application/json" hidden>
+  <div id="ccBox"><label class="lbl" for="ccF">Dossier Claude Code sur ce PC (facultatif)</label><input id="ccF" placeholder="Ex. C:\Users\…\Assistant montage (Claude - TRACE)"></div>
   <p class="note">Les données restent sur ce téléphone. Garde une copie de temps en temps.</p>
   <div class="row2" style="margin-top:10px"><button class="btn ghost" id="exp">Copier mes données</button><button class="btn ghost" id="imp">Importer</button></div>
   <div id="impBox" style="display:none;margin-top:10px"><textarea id="impTxt" rows="4" placeholder="Colle ici les données copiées"></textarea><button class="btn" id="impGo" style="margin-top:8px">Importer ces données</button></div>
@@ -262,6 +264,7 @@ input,textarea{font:inherit;font-size:16px;color:var(--tx);background:var(--soft
  <div id="resC"></div>
  <button class="btn acc" id="sOne">Envoyer le match</button>
  <div class="row2" style="margin:8px 0 6px"><button class="btn ghost" id="jOne">Fichier Claude</button><button class="btn ghost" id="xOne">Excel</button></div>
+ <button class="btn" id="rOne" style="margin-bottom:6px">🎬 Créer le Reel</button>
  <div id="recap"></div>
 </section>
 </main>
@@ -291,7 +294,7 @@ input,textarea{font:inherit;font-size:16px;color:var(--tx);background:var(--soft
 .mn{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:8px;margin-bottom:10px}
 .mn button{height:64px;border-radius:50%;background:var(--soft);font:800 28px "Inter Tight"}
 .mn input{text-align:center;font:900 38px "Inter Tight";height:64px;padding:0;border-radius:20px}
-.flash{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font:700 14px Inter;opacity:0;pointer-events:none;transition:.2s;z-index:30;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.flash{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:22px;font:700 14px Inter;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:92vw;width:max-content;text-align:center}
 .flash b{color:var(--acc)}
 .flash.on{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -354,7 +357,7 @@ const fg=c=>{const h=c.replace('#','');const[r,g,b]=[0,2,4].map(i=>parseInt(h.su
 const tdot=(m,t)=>m.col2[t]?`linear-gradient(90deg,${m.col[t]} 50%,${m.col2[t]} 50%)`:m.col[t];
 const tbtn=(m,t)=>`background:${m.col2[t]?`linear-gradient(135deg,${m.col[t]} 68%,${m.col2[t]} 68%)`:m.col[t]};color:${fg(m.col[t])}`;
 function score(m,h){const s={D:0,E:0};for(const e of m.events)if(!h||e.half===h)s[e.team]+=ACT[e.type][1];for(const hh of h?[h]:['1','2'])for(const t of['D','E'])s[t]+=3*sv(m,hh,t,'drop');return s}
-function flash(t){const f=$('#flash');f.innerHTML=t;f.classList.add('on');clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove('on'),1300)}
+function flash(t,ms){const f=$('#flash');f.innerHTML=t;f.classList.add('on');clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove('on'),ms||1300)}
 const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(_){}};
 
 /* ---------- chrono ---------- */
@@ -407,7 +410,7 @@ setInterval(()=>{const m=M();if(m&&autoStop(m)&&db.view==='direct')return render
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderHero()});
 
 function renderThm(){const d=document.documentElement.dataset.th==='dark';$$('#thm button').forEach(b=>b.classList.toggle('on',(b.dataset.th==='dark')===d));const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=d?'#0b0b0b':'#0c0c0c'}
-function renderMatchs(){renderThm();
+function renderMatchs(){renderThm();$('#rFile').style.display=isPhone?'none':'';$('#ccBox').style.display=isPhone?'none':'';if(document.activeElement!==$('#ccF'))$('#ccF').value=ccFolder();
  const l=$('#mlist');
  if(!db.matches.length){l.innerHTML='<p class="empty">Aucun match pour l\'instant. Crée ton premier match.</p>';return}
  l.innerHTML=db.matches.map(m=>{const s=score(m);return`<div class="mrow"><button class="mitem${m.id===db.cur?' cur':''}" data-id="${esc(m.id)}"><span><b>${esc(tn(m,'D'))} – ${esc(tn(m,'E'))}</b><small>${esc(m.date?m.date.split('-').reverse().join('/'):'')}${m.comp?' · '+esc(m.comp):''}${m.journee?' · '+esc(m.journee):''}</small></span><span class="s">${s.D}–${s.E}</span></button></div>`}).join('')+'<p class="note" style="text-align:center">Appui long sur un match pour le supprimer.</p>';
@@ -559,7 +562,7 @@ function recapHTML(m){
  for(const c of CATS)r+=grp(c.t,c.t,c.c,c.items.map(([k,l])=>row(l,(h,t)=>st(h,t,k))).join(''));
  return r;
 }
-function renderBilan(){
+function renderBilan(){$('#rOne').textContent=isPhone?'🎬 Préparer le Reel (à ouvrir sur le PC)':'🎬 Créer le Reel dans Claude Code';
  const m=M(),s=score(m),s1=score(m,'1');
  $('#resC').innerHTML=`<div class="res"><div class="k">${esc(m.date?m.date.split('-').reverse().join('/'):'')}${m.comp?' · '+esc(m.comp):''}${m.journee?' · '+esc(m.journee):''}</div>${scoreBlock(m,s)}<div class="sub"><span>Mi-temps ${s1.D}–${s1.E}</span><span>${m.events.length} actions notées</span></div></div>`;
  $('#recap').innerHTML=recapHTML(m);drawLine(m);
@@ -640,6 +643,30 @@ function askDel(m){if(!m)return;
  F={edit:1};openSheet();$('#shBack').style.visibility='hidden';$('#shT').innerHTML='Supprimer ce match ?<small>'+esc(tn(m,'D'))+' – '+esc(tn(m,'E'))+'</small>';
  $('#shB').innerHTML='<p class="q">Toutes ses données seront effacées. Cette action est définitive.</p><div class="row2"><button class="btn ghost" data-x="no">Garder</button><button class="btn" data-x="yes" style="background:#dc2626">Supprimer</button></div>';
  $('#shB').onclick=ev=>{const x=ev.target.closest('button')?.dataset.x;if(x==='yes'){db.matches=db.matches.filter(z=>z!==m);if(db.cur===m.id)db.cur=null;save();closeSheet();go('matchs');flash('Match supprimé')}else if(x==='no')closeSheet()}}
+
+/* ---------- Reel : ouverture de Claude Code (PC) ---------- */
+const isPhone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+const ccFolder=()=>{try{return localStorage.getItem('pdr.ccFolder')||''}catch(_){return''}};
+function launchReel(x,file){
+ const s=x.score.final;
+ const q=`Lance la génération du réel et la story en suivant bien le skill associé (Reel « Au fil du match »).\n\nSource des données : le fichier ${file} que je viens de télécharger (dossier Téléchargements ; s'il y a des doublons, prends le plus récent). Il vient de l'appli « Page direct rugby » et remplace la photo de la feuille A4 « Page direct » : score par mi-temps, actions minute par minute (essais, transformations, pénalités, cartons, avec descriptions), statistiques, stats minute par minute et analyse.\n\nMatch : ${x.equipes.domicile} ${s.domicile} – ${s.exterieur} ${x.equipes.exterieur}${x.date?' · '+x.date:''}${x.competition?' · '+x.competition:''}${x.journee?' · '+x.journee:''}.`;
+ const f=ccFolder(),url='claude://code/new?q='+encodeURIComponent(q)+(f?'&folder='+encodeURIComponent(f):'');
+ const a=document.createElement('a');a.href=url;document.body.appendChild(a);a.click();a.remove();
+ flash('Ouverture de Claude Code… appuie sur Envoyer',3000);
+}
+function reelFromMatch(m){
+ if(isPhone){sendMatches([m],fname(m)).then(()=>flash('Ouvre ce fichier sur ton PC :<br>Matchs › <b>Créer un Reel depuis un fichier</b>',6000));return}
+ const D=dataFor([m]),name='reel_'+fname(m)+'.json';
+ dl(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}),name);
+ setTimeout(()=>launchReel(D.matchs[0],name),700);
+}
+$('#rIn').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;
+ try{const txt=await fl.text(),D=JSON.parse(txt);const x=D&&D.matchs&&D.matchs[0];if(!x||!x.score)throw 0;
+  const raw=x._donnees_appli;if(raw&&raw.id&&!db.matches.some(z=>z.id===raw.id)){db.matches.unshift(fix(raw));save();render()}
+  const name='reel_'+fl.name.replace(/^reel_/,'').replace(/\.json$/i,'')+'.json';
+  dl(new Blob([txt],{type:'application/json'}),name);setTimeout(()=>launchReel(x,name),700)}
+ catch(_){flash('Fichier non reconnu : prends un fichier envoyé par l\'appli',3000)}});
+$('#ccF').addEventListener('input',e=>{try{localStorage.setItem('pdr.ccFolder',e.target.value.trim())}catch(_){}});
 /* ---------- clics ---------- */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||sheet.contains(b))return;
@@ -654,6 +681,7 @@ document.addEventListener('click',e=>{
  if(b.id==='impGo'){try{const a=JSON.parse($('#impTxt').value);if(!Array.isArray(a))throw 0;for(const mm of a)if(mm&&mm.id&&!db.matches.some(z=>z.id===mm.id))db.matches.push(fix(mm));save();$('#impTxt').value='';$('#impBox').style.display='none';render();flash('Importé')}catch(_){flash('Données invalides')}return}
  if(b.id==='xAll')return exportX(db.matches,'rugby_tous_les_matchs.xlsx');
  if(b.id==='jAll')return dlJSON(db.matches,'rugby_tous_les_matchs.json');
+ if(b.id==='rFile')return $('#rIn').click();
  if(b.id==='sAll')return sendMatches(db.matches,'rugby_tous_les_matchs');
  if(!m)return;
  if(b.closest('#anaBox')&&anaClick(b,m))return;
@@ -670,6 +698,7 @@ document.addEventListener('click',e=>{
  if(b.id==='undo'&&lastOp){if(lastOp.k==='st'){const o=m.stats[lastOp.h][lastOp.t];o[lastOp.s]=Math.max(0,(o[lastOp.s]||0)-lastOp.d)}else{const ids=lastOp.evs.map(z=>z.id);m.events=m.events.filter(z=>!ids.includes(z.id))}lastOp=null;save();render();return flash('Action annulée')}
  if(b.id==='xOne')return exportX([m],fname(m)+'.xlsx');
  if(b.id==='jOne')return dlJSON([m],fname(m)+'.json');
+ if(b.id==='rOne')return reelFromMatch(m);
  if(b.id==='sOne')return sendMatches([m],fname(m));
  if(b.id==='copyB')return copyTxt(bilanTxt(m),'Résumé copié');
  if(b.id==='delM')return askDel(m);
@@ -695,7 +724,8 @@ function dataFor(ms){
     analyse:(()=>{const a=anaFix(m),side=x=>x==='D'?'domicile':'exterieur',ev=t=>{const o={};for(const c of ANA)for(const it of c.items){const k=it[0],r=a.r[t][k];const v={categorie:c.t,critere:it[1],evaluation:r==='+'?'point fort':r==='='?'niveau correct':r==='−'?'point faible':null};if(it[2]==='m'){v.reussis=a.c[t][k+'_ok']||0;v.rates=a.c[t][k+'_ko']||0}if(it[2]==='m1')v.nombre=a.c[t][k]||0;o[k]=v}return o};
      return{mon_equipe:tn(m,a.mine),cote_mon_equipe:side(a.mine),objectif:a.obj||'',objectif_respecte:a.objOk??null,ressenti:[...a.feel,...(a.feelFree?[a.feelFree]:[])],evaluation_mon_equipe:ev(a.mine),evaluation_adversaire:ev(a.mine==='D'?'E':'D'),a_conserver:a.keep.filter(Boolean),a_changer:a.change.filter(Boolean),a_arreter:a.stop.filter(Boolean),notes_match_retour:a.notes||''}})(),
     stats_minute_par_minute:(m.slog||[]).slice().sort((a,b)=>a.h-b.h||(a.min??999)-(b.min??999)||a.at-b.at).map(x=>({periode:PER(x.h),mi_temps:+x.h,minute:x.min,minute_affichee:fmtMin(x.h,x.min),equipe:tn(m,x.t),cote:cote(x.t),categorie:(CATS.find(c=>c.items.some(i=>i[0]===x.k))||{}).t,statistique:LBL[x.k],explication:x.note||'',heure_saisie:new Date(x.at).toTimeString().slice(0,8)})),
-    statistiques:['1','2'].flatMap(h=>['D','E'].flatMap(t=>CATS.flatMap(c=>c.items.map(([k,l])=>({periode:PER(h),mi_temps:+h,equipe:tn(m,t),cote:cote(t),categorie:c.t,statistique:l,valeur:sv(m,h,t,k)})))))}})}
+    statistiques:['1','2'].flatMap(h=>['D','E'].flatMap(t=>CATS.flatMap(c=>c.items.map(([k,l])=>({periode:PER(h),mi_temps:+h,equipe:tn(m,t),cote:cote(t),categorie:c.t,statistique:l,valeur:sv(m,h,t,k)}))))),
+    _donnees_appli:m}})}
 }
 function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 function dlJSON(ms,name){if(!ms.length)return flash('Aucun match');try{dl(new Blob([JSON.stringify(dataFor(ms),null,1)],{type:'application/json'}),name);flash('Fichier créé')}catch(_){flash('Export impossible')}}
