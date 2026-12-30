@@ -28,16 +28,23 @@ if(-not $mtx.WaitOne(0)){ exit }
 
 $Inbox = Join-Path $Projet 'matchs'
 New-Item -ItemType Directory -Force -Path $Inbox | Out-Null
-$watch = @((New-Object -ComObject Shell.Application).NameSpace('shell:Downloads').Self.Path)
-if($env:OneDrive){
-  $od = Join-Path $env:OneDrive 'Reels TRACE'
-  New-Item -ItemType Directory -Force -Path $od | Out-Null
-  $watch += $od
+$dl = (New-Object -ComObject Shell.Application).NameSpace('shell:Downloads').Self.Path
+function Get-Watch {
+  $w = @($dl)
+  if($env:OneDrive){ $od = Join-Path $env:OneDrive 'Reels TRACE'; if(Test-Path -LiteralPath $od){ $w += $od } }
+  foreach($d in [System.IO.DriveInfo]::GetDrives()){
+    if(-not $d.IsReady){ continue }
+    foreach($n in 'Mon Drive','My Drive'){
+      $p = Join-Path $d.RootDirectory.FullName ($n + '\Reels TRACE')
+      if(Test-Path -LiteralPath $p){ $w += $p }
+    }
+  }
+  return $w
 }
-Log ("Démarrage. Surveillance : " + ($watch -join ' | '))
+Log ("Démarrage. Surveillance : " + ((Get-Watch) -join ' | '))
 
 while($true){
-  foreach($w in $watch){
+  foreach($w in (Get-Watch)){
     Get-ChildItem -LiteralPath $w -Filter 'reel_*.json' -File -ErrorAction SilentlyContinue |
       Where-Object { $_.LastWriteTime -lt (Get-Date).AddSeconds(-2) } | ForEach-Object {
         try{

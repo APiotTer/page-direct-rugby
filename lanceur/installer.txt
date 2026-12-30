@@ -41,6 +41,18 @@ else {
   $nouveau = $true
 }
 
+# 2b. Google Drive pour ordinateur (pour voir le dossier Reels TRACE du Drive)
+$gd = Test-Path -LiteralPath "$env:ProgramFiles\Google\Drive File Stream"
+if($gd){ Write-Host 'Google Drive pour ordinateur : OK' -ForegroundColor Green }
+else {
+  Write-Host 'Installation de Google Drive pour ordinateur (fichier officiel Google)...' -ForegroundColor Yellow
+  Write-Host 'Si Windows demande l autorisation, clique sur OUI.' -ForegroundColor Yellow
+  $gs = Join-Path $env:TEMP 'GoogleDriveSetup.exe'
+  Invoke-WebRequest -UseBasicParsing -Uri 'https://dl.google.com/drive-file-stream/GoogleDriveSetup.exe' -OutFile $gs
+  Start-Process -FilePath $gs -ArgumentList '--silent','--desktop_shortcut' -Wait
+  Write-Host 'Google Drive installe : connecte-toi a ton compte Google dans la fenetre qui s ouvre.' -ForegroundColor Green
+}
+
 # 3. Lanceur + demarrage automatique avec Windows
 $ps1 = Join-Path $Projet 'lanceur-reel.ps1'
 Invoke-WebRequest -UseBasicParsing -Uri "$base/lanceur-reel.ps1" -OutFile $ps1
