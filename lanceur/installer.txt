@@ -1,5 +1,6 @@
 # Installateur du lanceur Reel TRACE
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
 $base = 'https://apiotter.github.io/page-direct-rugby/lanceur'
 Write-Host ''
 Write-Host '=== Installation du lanceur Reel TRACE ===' -ForegroundColor Yellow
@@ -48,7 +49,9 @@ else {
   Write-Host 'Installation de Google Drive pour ordinateur (fichier officiel Google)...' -ForegroundColor Yellow
   Write-Host 'Si Windows demande l autorisation, clique sur OUI.' -ForegroundColor Yellow
   $gs = Join-Path $env:TEMP 'GoogleDriveSetup.exe'
-  Invoke-WebRequest -UseBasicParsing -Uri 'https://dl.google.com/drive-file-stream/GoogleDriveSetup.exe' -OutFile $gs
+  Write-Host 'Telechargement en cours (1 a 3 minutes)...'
+  & curl.exe -L -s -o $gs 'https://dl.google.com/drive-file-stream/GoogleDriveSetup.exe'
+  if(-not (Test-Path -LiteralPath $gs) -or (Get-Item -LiteralPath $gs).Length -lt 1000000){ Invoke-WebRequest -UseBasicParsing -Uri 'https://dl.google.com/drive-file-stream/GoogleDriveSetup.exe' -OutFile $gs }
   Start-Process -FilePath $gs -ArgumentList '--silent','--desktop_shortcut' -Wait
   Write-Host 'Google Drive installe : connecte-toi a ton compte Google dans la fenetre qui s ouvre.' -ForegroundColor Green
 }
