@@ -52,7 +52,10 @@ while($true){
           if(Test-Path -LiteralPath $dest){ $dest = Join-Path $Inbox ("{0}_{1:HHmmss}.json" -f $_.BaseName,(Get-Date)) }
           Move-Item -LiteralPath $_.FullName -Destination $dest -ErrorAction Stop
           $rel = 'matchs\' + (Split-Path $dest -Leaf)
-          $prompt = "Lance la génération du réel et la story en suivant bien le skill associé (Reel « Au fil du match »).`n`nSource des données : le fichier $rel (dans ce dossier). Il vient de l'appli « Page direct rugby » et remplace la photo de la feuille A4 « Page direct » : score par mi-temps, actions minute par minute (essais, transformations, pénalités, cartons, avec descriptions), statistiques, stats minute par minute et analyse."
+          $tpl = Join-Path $Projet 'prompt-reel.txt'
+          if(Test-Path -LiteralPath $tpl){ $prompt = Get-Content -Raw -Encoding UTF8 -LiteralPath $tpl }
+          else { $prompt = "Nouveau match à monter : le fichier {FICHIER} (dans ce dossier). Étape 1 : écris le script voix off avec le skill script-au-fil-du-match et enregistre-le dans matchs\{NOM}_script.txt. Étape 2 : lance la génération du réel et la story en suivant bien le skill associé, avec ce script pour la voix." }
+          $prompt = $prompt.Replace('{FICHIER}',$rel).Replace('{NOM}',[IO.Path]::GetFileNameWithoutExtension($dest))
           $pf = Join-Path $env:TEMP ("reel_prompt_{0:yyyyMMdd_HHmmss}.txt" -f (Get-Date))
           Set-Content -LiteralPath $pf -Value $prompt -Encoding UTF8
           $cl = (Get-Command claude -ErrorAction SilentlyContinue).Source
