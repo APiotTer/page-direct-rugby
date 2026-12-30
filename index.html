@@ -93,6 +93,7 @@ body{font-size:15.5px}
 <section class="view" id="v-matchs">
  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h1 class="ttl">Mes matchs</h1><div class="thm" id="thm"><button data-th="light">☀︎ Clair</button><button data-th="dark">☾ Sombre</button></div></div>
  <p class="lead" id="hello"></p>
+ <div id="bkWarn"></div>
  <div class="bento" id="bento"></div>
  <button class="btn acc" id="newM" style="margin-bottom:16px">+ Nouveau match</button>
  <div id="mlist"></div>
@@ -100,6 +101,7 @@ body{font-size:15.5px}
   <h2>Exports et sauvegarde</h2>
   <button class="btn" id="sAll" style="margin-bottom:8px">Envoyer tous les matchs</button>
   <div class="row2"><button class="btn ghost" id="jAll">Fichier Claude</button><button class="btn ghost" id="xAll">Excel</button></div>
+  <button class="btn ghost" id="iFile" style="margin-top:8px">📥 Importer un fichier de matchs (.json)</button><input type="file" id="iIn" accept=".json,application/json" hidden>
   <button class="btn" id="rFile" style="margin-top:8px">🎬 Créer un Reel depuis un fichier</button><input type="file" id="rIn" accept=".json,application/json" hidden>
   <div id="ccBox"><label class="lbl" style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--tx)"><input type="checkbox" id="ccAuto" style="width:22px;height:22px;flex:none"> Lanceur automatique installé sur ce PC</label><div id="ccFolderRow"><label class="lbl" for="ccF">Dossier Claude Code sur ce PC (facultatif)</label><input id="ccF" placeholder="Ex. C:\Users\…\Assistant montage (Claude - TRACE)"></div></div>
   <p class="note">Les données restent sur ce téléphone. Garde une copie de temps en temps.</p>
@@ -430,7 +432,7 @@ setInterval(()=>{const m=M();if(m&&autoStop(m)&&db.view==='direct')return render
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderHero()});
 
 function renderThm(){const d=document.documentElement.dataset.th==='dark';$$('#thm button').forEach(b=>b.classList.toggle('on',(b.dataset.th==='dark')===d));const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=d?'#07090d':'#f1f2f5'}
-function renderMatchs(){renderThm();renderBento();$('#rFile').style.display=isPhone?'none':'';$('#ccBox').style.display=isPhone?'none':'';if(document.activeElement!==$('#ccF'))$('#ccF').value=ccFolder();$('#ccAuto').checked=ccAuto();$('#ccFolderRow').style.display=ccAuto()?'none':'';
+function renderMatchs(){renderThm();renderBento();renderBkWarn();$('#rFile').style.display=isPhone?'none':'';$('#ccBox').style.display=isPhone?'none':'';if(document.activeElement!==$('#ccF'))$('#ccF').value=ccFolder();$('#ccAuto').checked=ccAuto();$('#ccFolderRow').style.display=ccAuto()?'none':'';
  const l=$('#mlist');
  if(!db.matches.length){l.innerHTML='<p class="empty">Aucun match pour l\'instant. Crée ton premier match.</p>';return}
  l.innerHTML=db.matches.map(m=>{const s=score(m);return`<div class="mrow"><button class="mitem${m.id===db.cur?' cur':''}" data-id="${esc(m.id)}"><span><b>${esc(tn(m,'D'))} – ${esc(tn(m,'E'))}</b><small>${esc(m.date?m.date.split('-').reverse().join('/'):'')}${m.comp?' · '+esc(m.comp):''}${m.journee?' · '+esc(m.journee):''}</small></span><span class="s">${s.D}–${s.E}</span></button></div>`}).join('')+'<p class="note" style="text-align:center">Appui long sur un match pour le supprimer.</p>';
@@ -699,6 +701,31 @@ $('#rIn').addEventListener('change',async e=>{const fl=e.target.files[0];e.targe
  catch(_){flash('Fichier non reconnu : prends un fichier envoyé par l\'appli',3000)}});
 $('#ccAuto').addEventListener('change',e=>{try{localStorage.setItem('pdr.auto',e.target.checked?'1':'0')}catch(_){}$('#ccFolderRow').style.display=e.target.checked?'none':''});
 $('#ccF').addEventListener('input',e=>{try{localStorage.setItem('pdr.ccFolder',e.target.value.trim())}catch(_){}});
+
+/* ---------- import universel (sauvegarde, exports, fichiers Reel) ---------- */
+function fromExport(x){
+ if(x._donnees_appli)return x._donnees_appli;
+ const T=c=>c==='domicile'?'D':'E',stats=blankStats();
+ const key=(cat,l)=>{const c=CATS.find(c=>c.t===cat),it=c&&c.items.find(i=>i[1]===l);if(it)return it[0];const all=CATS.flatMap(c=>c.items).filter(i=>i[1]===l);return all.length===1?all[0][0]:null};
+ for(const st of x.statistiques||[]){const k=key(st.categorie,st.statistique);if(k&&st.valeur)stats[String(st.mi_temps)][T(st.cote)][k]=st.valeur}
+ const RV={'point fort':'+','niveau correct':'=','point faible':'−'},a=x.analyse||{},ev=o=>{const r={},c={};for(const k in o||{}){const v=o[k];if(v.evaluation)r[k]=RV[v.evaluation];if(v.reussis)c[k+'_ok']=v.reussis;if(v.rates)c[k+'_ko']=v.rates;if(v.nombre)c[k]=v.nombre}return{r,c}};
+ const mine=a.cote_mon_equipe==='exterieur'?'E':'D',oth=mine==='D'?'E':'D',em=ev(a.evaluation_mon_equipe),eo=ev(a.evaluation_adversaire);
+ return fix({id:x.id||uid(),date:x.date||'',comp:x.competition||'',journee:x.journee||'',source:x.source_video||'',by:x.saisi_par||'',home:x.equipes.domicile,away:x.equipes.exterieur,
+  events:(x.actions||[]).map((e,i)=>({id:uid()+i,half:(+e.mi_temps===1&&e.minute>48)?'2':String(e.mi_temps),min:e.minute,team:T(e.cote),type:e.action,num:e.numero_joueur?String(e.numero_joueur):'',note:e.description||'',at:Date.now()+i})),
+  slog:(x.stats_minute_par_minute||[]).map(z=>({k:key(z.categorie,z.statistique),t:T(z.cote),h:(+z.mi_temps===1&&z.minute>48)?'2':String(z.mi_temps),min:z.minute,note:z.explication||'',at:Date.now()})).filter(z=>z.k),
+  stats,clock:{ph:'end',acc:0,run:null},created:Date.now(),
+  ana:{mine,feel:a.ressenti||[],r:{[mine]:em.r,[oth]:eo.r},c:{[mine]:em.c,[oth]:eo.c},keep:[(a.a_conserver||[]).join(' · '),''],change:[(a.a_changer||[]).join(' · '),''],stop:[(a.a_arreter||[]).join(' · '),''],notes:a.notes_match_retour||''}});
+}
+function importData(d){let n=0;const list=Array.isArray(d)?d:(d&&Array.isArray(d.matchs)?d.matchs.map(fromExport):[]);
+ for(const mm of list)if(mm&&mm.id&&!db.matches.some(z=>z.id===mm.id)){db.matches.push(fix(mm));n++}
+ db.matches.sort((a,b)=>(b.date||'').localeCompare(a.date||''));save();render();return n}
+$('#iIn').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;
+ try{const n=importData(JSON.parse(await fl.text()));flash(n?`<b>${n}</b> match${n>1?'s':''} récupéré${n>1?'s':''}`:'Ces matchs sont déjà dans l\'appli',3000)}catch(_){flash('Fichier non reconnu',3000)}});
+/* ---------- sauvegarde : rappel ---------- */
+const lastBk=()=>{try{return+localStorage.getItem('pdr.bk')||0}catch(_){return 0}};
+function renderBkWarn(){const d=(Date.now()-lastBk())/864e5,el=$('#bkWarn');if(!el)return;
+ el.innerHTML=db.matches.length&&d>3?`<div class="card" style="border-color:#dc2626;display:flex;gap:10px;align-items:center;justify-content:space-between"><span style="font-size:14px"><b style="color:#dc2626">Sauvegarde à faire</b><br><span style="color:var(--mute)">${lastBk()?'Dernière il y a '+Math.floor(d)+' j':'Jamais sauvegardé'} · enregistre-la dans ton Drive</span></span><button class="btn acc" id="bkGo" style="width:auto;min-height:44px;padding:0 16px">Sauvegarder</button></div>`:''}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
 /* ---------- clics ---------- */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||sheet.contains(b))return;
@@ -714,7 +741,9 @@ document.addEventListener('click',e=>{
  if(b.id==='xAll')return exportX(db.matches,'rugby_tous_les_matchs.xlsx');
  if(b.id==='jAll')return dlJSON(db.matches,'rugby_tous_les_matchs.json');
  if(b.id==='rFile')return $('#rIn').click();
- if(b.id==='sAll')return sendMatches(db.matches,'rugby_tous_les_matchs');
+ if(b.id==='iFile')return $('#iIn').click();
+ if(b.id==='bkGo')return sendMatches(db.matches,'sauvegarde_matchs_'+today(),1);
+ if(b.id==='sAll')return sendMatches(db.matches,'sauvegarde_matchs_'+today(),1);
  if(!m)return;
  if(b.closest('#anaBox')&&anaClick(b,m))return;
  if(b.dataset.col){const t=b.dataset.col,c=b.dataset.c;if(m.col[t]===c){if(m.col2[t]){m.col[t]=m.col2[t];m.col2[t]=''}}else if(m.col2[t]===c)m.col2[t]='';else if(!(m.colPick||{})[t])m.col[t]=c;else if(!m.col2[t])m.col2[t]=c;else{m.col[t]=m.col2[t];m.col2[t]=c}m.colPick={...(m.colPick||{}),[t]:true};save();return renderInfos()}
@@ -761,11 +790,13 @@ function dataFor(ms){
 }
 function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 function dlJSON(ms,name){if(!ms.length)return flash('Aucun match');try{dl(new Blob([JSON.stringify(dataFor(ms),null,1)],{type:'application/json'}),name);flash('Fichier créé')}catch(_){flash('Export impossible')}}
-async function sendMatches(ms,base){
+async function sendMatches(ms,base,bk){
  if(!ms.length)return flash('Aucun match');
  const file=new File([JSON.stringify(dataFor(ms),null,1)],base+'.json',{type:'application/json'});
  const m=ms[0],s=score(m),title=ms.length>1?`Stats rugby · ${ms.length} matchs`:`Stats rugby · ${tn(m,'D')} ${s.D}–${s.E} ${tn(m,'E')}`;
- try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title,text:title});return flash('Match envoyé')}}catch(e){if(e&&e.name==='AbortError')return}
+ const done=()=>{if(bk||ms.length===db.matches.length){try{localStorage.setItem('pdr.bk',Date.now())}catch(_){}renderBkWarn()}};
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});done();return flash(bk?'Sauvegarde envoyée':'Envoyé')}}catch(e){if(e&&e.name==='AbortError')return}
+ done();
  dl(file,file.name);
  if(SEND_TO)location.href=`mailto:${SEND_TO}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent((ms.length>1?title:bilanTxt(m))+'\n\n(Joindre le fichier '+file.name+' téléchargé)')}`;
  else flash('Fichier téléchargé : envoie-le en pièce jointe');
